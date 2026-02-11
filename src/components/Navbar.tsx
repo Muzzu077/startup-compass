@@ -20,9 +20,12 @@ const Navbar = () => {
     >
       <div className="container mx-auto flex items-center justify-between h-16 px-6">
         <Link to="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center glow-border">
+          <motion.div
+            whileHover={{ rotate: 20, scale: 1.1 }}
+            className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center glow-border"
+          >
             <Zap className="w-4 h-4 text-primary" />
-          </div>
+          </motion.div>
           <span className="font-display font-bold text-lg text-foreground">
             Startup<span className="text-primary">Validator</span>
           </span>
@@ -33,13 +36,20 @@ const Navbar = () => {
             <Link
               key={link.to}
               to={link.to}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
+              className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
                 location.pathname === link.to
-                  ? "bg-primary/10 text-primary"
+                  ? "text-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-secondary"
               }`}
             >
               {link.label}
+              {location.pathname === link.to && (
+                <motion.div
+                  layoutId="navbar-active"
+                  className="absolute inset-0 bg-primary/10 rounded-lg -z-10"
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                />
+              )}
             </Link>
           ))}
         </div>
