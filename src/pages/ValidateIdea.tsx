@@ -1,13 +1,25 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Rocket, Sparkles } from "lucide-react";
+import { Rocket, Sparkles, TrendingUp, Shield, Brain, CheckCircle, Cpu } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { useValidation } from "@/context/ValidationContext";
+import { ANALYSIS_STEPS, type AnalysisStep } from "@/services/geminiService";
+import { useToast } from "@/hooks/use-toast";
+
+const stepIcons: Record<AnalysisStep, React.ElementType> = {
+  structuring: Cpu,
+  market: TrendingUp,
+  critic: Shield,
+  financial: Brain,
+  scoring: Sparkles,
+};
 
 const ValidateIdea = () => {
   const navigate = useNavigate();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { analyze, isAnalyzing, currentStep, error: errorMessage } = useValidation();
+  const { toast } = useToast();
   const [form, setForm] = useState({
     idea: "",
     targetMarket: "",
@@ -15,14 +27,29 @@ const ValidateIdea = () => {
     pricingModel: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    // Simulate processing, then navigate to dashboard with mock data
-    setTimeout(() => {
+    const success = await analyze({
+      idea: form.idea,
+      targetMarket: form.targetMarket,
+      industry: form.industry,
+      pricingModel: form.pricingModel,
+    });
+    if (success) {
       navigate("/dashboard");
-    }, 2000);
+    } else {
+      toast({
+        title: "Analysis Failed",
+        description: errorMessage || "Something went wrong. Please check your API key and try again.",
+        variant: "destructive",
+      });
+    }
   };
+
+  // Find the current step index
+  const currentStepIndex = currentStep
+    ? ANALYSIS_STEPS.findIndex((s) => s.key === currentStep)
+    : -1;
 
   return (
     <div className="min-h-screen bg-background">
@@ -45,12 +72,91 @@ const ValidateIdea = () => {
             </p>
           </motion.div>
 
+          {/* Analysis Progress Overlay */}
+          <AnimatePresence>
+            {isAnalyzing && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="glass-card p-8 mb-8"
+              >
+                <div className="text-center mb-6">
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                    className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4"
+                  >
+                    <Sparkles className="w-6 h-6 text-primary" />
+                  </motion.div>
+                  <h3 className="font-display font-semibold text-foreground text-lg">
+                    Analyzing Your Idea
+                  </h3>
+                  <p className="text-muted-foreground text-sm mt-1">
+                    Three AI agents are working independently...
+                  </p>
+                </div>
+                <div className="space-y-3">
+                  {ANALYSIS_STEPS.map((step, i) => {
+                    const Icon = stepIcons[step.key];
+                    const isActive = i === currentStepIndex;
+                    const isDone = i < currentStepIndex;
+                    return (
+                      <motion.div
+                        key={step.key}
+                        initial={{ opacity: 0.4 }}
+                        animate={{
+                          opacity: isDone || isActive ? 1 : 0.4,
+                        }}
+                        className={`flex items-center gap-3 p-3 rounded-lg transition-all ${isActive
+                          ? "bg-primary/10 border border-primary/30"
+                          : isDone
+                            ? "bg-secondary"
+                            : ""
+                          }`}
+                      >
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isActive
+                            ? "bg-primary text-primary-foreground"
+                            : isDone
+                              ? "bg-emerald-500/20 text-emerald-500"
+                              : "bg-secondary text-muted-foreground"
+                            }`}
+                        >
+                          {isDone ? (
+                            <CheckCircle className="w-4 h-4" />
+                          ) : (
+                            <Icon className={`w-4 h-4 ${isActive ? "animate-pulse" : ""}`} />
+                          )}
+                        </div>
+                        <span
+                          className={`text-sm font-medium ${isActive ? "text-foreground" : isDone ? "text-muted-foreground" : "text-muted-foreground/60"
+                            }`}
+                        >
+                          {step.label}
+                        </span>
+                        {isActive && (
+                          <motion.div
+                            animate={{ opacity: [0.4, 1, 0.4] }}
+                            transition={{ duration: 1.5, repeat: Infinity }}
+                            className="ml-auto w-2 h-2 rounded-full bg-primary"
+                          />
+                        )}
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Form */}
           <motion.form
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={{ opacity: isAnalyzing ? 0.3 : 1, y: 0 }}
             transition={{ delay: 0.2 }}
             onSubmit={handleSubmit}
-            className="glass-card p-8 space-y-6"
+            className={`glass-card p-8 space-y-6 ${isAnalyzing ? "pointer-events-none" : ""}`}
           >
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">
@@ -114,12 +220,12 @@ const ValidateIdea = () => {
 
             <motion.button
               type="submit"
-              disabled={isSubmitting || !form.idea}
+              disabled={isAnalyzing || !form.idea}
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
               className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-display font-semibold text-lg glow-border flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
-              {isSubmitting ? (
+              {isAnalyzing ? (
                 <>
                   <Sparkles className="w-5 h-5 animate-spin" />
                   Agents Analyzing...

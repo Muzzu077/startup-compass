@@ -1,60 +1,65 @@
 import { Link, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Compass, History, LogOut } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const Navbar = () => {
   const location = useLocation();
-
-  const links = [
-    { to: "/", label: "Home" },
-    { to: "/validate", label: "Validate Idea" },
-    { to: "/dashboard", label: "Dashboard" },
-  ];
+  const { user, isAuthenticated, logout } = useAuth();
 
   return (
-    <motion.nav
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="fixed top-0 left-0 right-0 z-50 glass-card border-t-0 border-x-0 rounded-none"
-    >
-      <div className="container mx-auto flex items-center justify-between h-16 px-6">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-white/5">
+      <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 group">
-          <motion.div
-            whileHover={{ rotate: 20, scale: 1.1 }}
-            className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center glow-border"
-          >
-            <Zap className="w-4 h-4 text-primary" />
-          </motion.div>
-          <span className="font-display font-bold text-lg text-foreground">
-            Startup<span className="text-primary">Validator</span>
+          <div className="bg-gradient-to-tr from-cyan-500 to-blue-600 p-2 rounded-lg group-hover:scale-110 transition-transform duration-300">
+            <Compass className="w-5 h-5 text-white" />
+          </div>
+          <span className="font-bold text-xl bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
+            Startup Compass
           </span>
         </Link>
 
-        <div className="flex items-center gap-1">
-          {links.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
-                location.pathname === link.to
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-              }`}
-            >
-              {link.label}
-              {location.pathname === link.to && (
-                <motion.div
-                  layoutId="navbar-active"
-                  className="absolute inset-0 bg-primary/10 rounded-lg -z-10"
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                />
-              )}
-            </Link>
-          ))}
+        <div className="flex items-center gap-4">
+          <ThemeToggle />
+          {isAuthenticated ? (
+            <>
+              <span className="text-sm text-muted-foreground hidden md:block">
+                Hello, {user?.name}
+              </span>
+              <Link to="/history">
+                <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground hover:bg-foreground/5">
+                  <History className="w-4 h-4 mr-2" />
+                  History
+                </Button>
+              </Link>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={logout}
+                className="text-muted-foreground hover:text-red-400 hover:bg-red-500/10"
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Logout
+              </Button>
+            </>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link to="/login">
+                <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                  Sign In
+                </Button>
+              </Link>
+              <Link to="/register">
+                <Button size="sm" className="bg-cyan-600 hover:bg-cyan-500 text-white border-0">
+                  Get Started
+                </Button>
+              </Link>
+            </div>
+          )}
         </div>
       </div>
-    </motion.nav>
+    </nav>
   );
 };
 
