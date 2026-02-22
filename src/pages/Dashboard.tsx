@@ -97,31 +97,22 @@ const Dashboard = () => {
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
 
-      // Capture Page 1
-      const page1Element = reportRef.current.querySelector("#report-page-1") as HTMLElement;
-      if (page1Element) {
-        const canvas1 = await html2canvas(page1Element, {
-          scale: 2,
-          useCORS: true,
-          logging: false,
-          windowWidth: 794, // A4 width at 96 DPI
-        });
-        const imgData1 = canvas1.toDataURL("image/png");
-        pdf.addImage(imgData1, "PNG", 0, 0, pdfWidth, pdfHeight);
-      }
-
-      // Capture Page 2
-      const page2Element = reportRef.current.querySelector("#report-page-2") as HTMLElement;
-      if (page2Element) {
-        pdf.addPage();
-        const canvas2 = await html2canvas(page2Element, {
-          scale: 2,
-          useCORS: true,
-          logging: false,
-          windowWidth: 794,
-        });
-        const imgData2 = canvas2.toDataURL("image/png");
-        pdf.addImage(imgData2, "PNG", 0, 0, pdfWidth, pdfHeight);
+      // Capture all 5 pages via loop
+      for (let i = 1; i <= 5; i++) {
+        const pageElement = reportRef.current.querySelector(`#report-page-${i}`) as HTMLElement;
+        if (pageElement) {
+          if (i > 1) {
+            pdf.addPage();
+          }
+          const canvas = await html2canvas(pageElement, {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            windowWidth: 794, // A4 width at 96 DPI
+          });
+          const imgData = canvas.toDataURL("image/png");
+          pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+        }
       }
 
       pdf.save(`startup-viability-report-${scores.final_viability_score}.pdf`);

@@ -116,7 +116,7 @@ const ReportTemplate = forwardRef<HTMLDivElement, ReportTemplateProps>(
             <div ref={ref} className="hidden-print-container font-sans text-slate-900 overflow-y-auto bg-slate-100 py-8 print:py-0 print:bg-transparent flex flex-col items-center">
 
                 {/* PAGE 1: Investment Snapshot */}
-                <div className={pageContainerClasses}>
+                <div id="report-page-1" className={pageContainerClasses}>
                     <Watermark />
                     <div className="max-w-[75ch] mx-auto w-full flex flex-col h-full z-10 relative">
                         <PageHeader title="Investment Snapshot" icon={Target} color="#3b82f6" />
@@ -189,7 +189,7 @@ const ReportTemplate = forwardRef<HTMLDivElement, ReportTemplateProps>(
                 </div>
 
                 {/* PAGE 2: Market Intelligence */}
-                <div className={pageContainerClasses}>
+                <div id="report-page-2" className={pageContainerClasses}>
                     <Watermark />
                     <div className="max-w-[75ch] mx-auto w-full flex flex-col h-full z-10 relative">
                         <PageHeader title="Market Intelligence" icon={TrendingUp} color="#0ea5e9" />
@@ -242,7 +242,7 @@ const ReportTemplate = forwardRef<HTMLDivElement, ReportTemplateProps>(
                 </div>
 
                 {/* PAGE 3: Risk & Failure Analysis */}
-                <div className={pageContainerClasses}>
+                <div id="report-page-3" className={pageContainerClasses}>
                     <Watermark />
                     <div className="max-w-[75ch] mx-auto w-full flex flex-col h-full z-10 relative">
                         <PageHeader title="Risk & Vulnerability" icon={ShieldAlert} color="#e11d48" />
@@ -276,7 +276,7 @@ const ReportTemplate = forwardRef<HTMLDivElement, ReportTemplateProps>(
                 </div>
 
                 {/* PAGE 4: Financial Feasibility */}
-                <div className={pageContainerClasses}>
+                <div id="report-page-4" className={pageContainerClasses}>
                     <Watermark />
                     <div className="max-w-[75ch] mx-auto w-full flex flex-col h-full z-10 relative">
                         <PageHeader title="Financial Feasibility" icon={Wallet} color="#10b981" />
@@ -314,7 +314,7 @@ const ReportTemplate = forwardRef<HTMLDivElement, ReportTemplateProps>(
                 </div>
 
                 {/* PAGE 5: Final Decision Matrix */}
-                <div className={pageContainerClasses}>
+                <div id="report-page-5" className={pageContainerClasses}>
                     <Watermark />
                     <div className="max-w-[75ch] mx-auto w-full flex flex-col h-full z-10 relative">
                         <PageHeader title="Decision Matrix" icon={BrainCircuit} color="#6366f1" />
