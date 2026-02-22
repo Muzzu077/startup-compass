@@ -4,10 +4,9 @@ const SYSTEM_ROLE = `You are a top-tier Startup Consultant and Venture Capital A
 
 FORMATTING RULES:
 - The output MUST be structured, scannable, and decision-oriented. 
-- Do NOT write long paragraphs. Use concise sections, short insights, and bullet-style statements where appropriate.
-- No repetition. No storytelling tone. Write exactly like a concise venture analyst report.
-- Highly scannable. Professional concise tone.
-- When asked for a paragraph, evaluation, or assessment, return it in max 3-4 lines or a brief markdown bullet list.`;
+- Do NOT write long paragraphs. Use concise sections, short insights, and brief statements.
+- When asked for a paragraph, evaluation, or assessment, return it in max 3-4 lines.
+- VERY IMPORTANT: You MUST return a pure, valid JSON object. Do not use markdown bullet syntax (like dashes or asterisks) inside the JSON strings. Rely on the JSON arrays provided in the schema for list items.`;
 
 // ─── Step 1: Idea Structuring ────────────────────────────────
 export function buildIdeaStructuringPrompt(input: IdeaInput): string {
