@@ -72,6 +72,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 data: {
                     name,
                 },
+                emailRedirectTo: `${window.location.origin}/dashboard`
             },
         });
         if (error) throw error;
