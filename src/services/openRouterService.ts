@@ -32,9 +32,8 @@ async function callOpenRouter<T>(prompt: string): Promise<T> {
     const apiKey = getOpenRouterKey();
 
     try {
-        // Use local proxy path defined in vite.config.ts
-        // /api/openrouter -> https://openrouter.ai
-        const url = "/api/openrouter/api/v1/chat/completions";
+        // Bypass local Vite proxy in production; call OpenRouter directly
+        const url = "https://openrouter.ai/api/v1/chat/completions";
 
         const response = await fetch(url, {
             method: "POST",
