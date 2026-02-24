@@ -72,10 +72,14 @@ Return ONLY valid JSON matching this exact schema (no markdown, no backticks):
 }
 
 // ─── Step 3: Agent B — Brutal Critic ─────────────────────────
-export function buildCriticAgentPrompt(idea: StructuredIdea): string {
+export function buildCriticAgentPrompt(idea: StructuredIdea, input?: IdeaInput): string {
+  const persona = input?.investorPersona || "Standard Analyst";
+  const scenario = input?.scenarioToggle ? `(Analyzing as a ${input.scenarioToggle} market play)` : "";
+
   return `${SYSTEM_ROLE}
 
-You are Agent B — a Brutal Risk Critic in the style of a Shark Tank investor.
+You are Agent B — acting as a ${persona}.
+Your specific role is to act as the ultimate Brutal Risk Critic. ${scenario}
 
 Your tone is direct, critical, and analytical. Do NOT sugarcoat.
 
@@ -93,6 +97,7 @@ Tasks:
 8. List 3 "execution_factors" (operational hurdles to building this).
 9. Write a 2-sentence "technology_assessment" on feasibility and engineering complexity.
 10. List 2 "legal_regulatory_risks" (e.g., GDPR, FDA, local compliance).
+11. Very important: Assign 5 specific risk heatmap scores (0-10, 10 being maximum risk) for: market_risk_score, execution_risk_score, financial_risk_score, tech_risk_score, regulatory_risk_score.
 
 Be realistic and business-focused. Do NOT give generic advice.
 
@@ -107,15 +112,23 @@ Return ONLY valid JSON matching this exact schema (no markdown, no backticks):
   "key_concerns": ["string"],
   "execution_factors": ["string"],
   "technology_assessment": "string",
-  "legal_regulatory_risks": ["string"]
+  "legal_regulatory_risks": ["string"],
+  "market_risk_score": number,
+  "execution_risk_score": number,
+  "financial_risk_score": number,
+  "tech_risk_score": number,
+  "regulatory_risk_score": number
 }`;
 }
 
 // ─── Step 4: Agent C — Financial & Feasibility Analyst ───────
-export function buildFinancialAgentPrompt(idea: StructuredIdea): string {
+export function buildFinancialAgentPrompt(idea: StructuredIdea, input?: IdeaInput): string {
+  const persona = input?.investorPersona || "Senior Venture Capital Associate";
+  const scenario = input?.scenarioToggle ? `(Evaluating economics for a ${input.scenarioToggle} model)` : "";
+
   return `${SYSTEM_ROLE}
 
-You are Agent C — a Senior Venture Capital Associate specializing in financial feasibility.
+You are Agent C — acting as a ${persona} specializing in financial feasibility. ${scenario}
 
 STRUCTURED IDEA:
 ${JSON.stringify(idea, null, 2)}

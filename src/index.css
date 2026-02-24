@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
 
 @import "tailwindcss/base";
 @import "tailwindcss/components";
@@ -6,103 +6,71 @@
 
 @layer base {
   :root {
-    --background: 220 30% 97%;
+    /* Startup Compass - Premium Light Theme (Mobile-First) */
+    --background: 210 40% 98%;
+    /* Soft off-white #F8FAFC */
     --foreground: 222 47% 11%;
+    /* Deep Navy/Charcoal */
 
     --card: 0 0% 100%;
+    /* Pure white cards */
     --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
 
-    --primary: 210 100% 50%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 243 75% 59%;
+    /* Rich Indigo #4F46E5 */
+    --primary-foreground: 210 40% 98%;
 
-    --secondary: 220 20% 93%;
-    --secondary-foreground: 222 30% 25%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
 
-    --muted: 220 20% 95%;
+    --muted: 210 40% 96%;
     --muted-foreground: 215 16% 47%;
+    /* Slate 500 */
 
-    --accent: 42 95% 55%;
-    --accent-foreground: 222 47% 11%;
-
-    --destructive: 0 75% 55%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 220 13% 88%;
-    --input: 220 13% 91%;
-    --ring: 210 100% 50%;
-
-    --radius: 0.75rem;
-
-    --sidebar-background: 220 20% 95%;
-    --sidebar-foreground: 222 30% 25%;
-    --sidebar-primary: 210 100% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 20% 90%;
-    --sidebar-accent-foreground: 222 30% 25%;
-    --sidebar-border: 220 13% 88%;
-    --sidebar-ring: 210 100% 50%;
-
-    /* Custom tokens */
-    --glow-cyan: 210 100% 50%;
-    --glow-gold: 42 95% 55%;
-    --glow-purple: 265 85% 60%;
-    --surface-glass: 220 20% 98%;
-    --gradient-start: 210 100% 50%;
-    --gradient-end: 265 85% 60%;
-    --success: 150 80% 40%;
-    --warning: 42 95% 50%;
-    --danger: 0 75% 55%;
-  }
-
-  .dark {
-    --background: 222 47% 7%;
-    --foreground: 210 40% 98%;
-
-    --card: 222 47% 9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222 47% 9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 100% 60%;
-    --primary-foreground: 222 47% 11%;
-
-    --secondary: 217 32% 17%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217 32% 17%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 42 95% 55%;
+    --accent: 217 91% 60%;
+    /* Electric Blue #3B82F6 */
     --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 84% 60%;
+    /* Risk Red #EF4444 */
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217 32% 17%;
-    --input: 217 32% 17%;
-    --ring: 224 71.4% 4.1%;
+    --border: 214 32% 91%;
+    /* Slate 200 */
+    --input: 214 32% 91%;
+    --ring: 243 75% 59%;
+    /* Indigo ring */
 
-    --sidebar-background: 222 47% 7%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 210 100% 60%;
-    --sidebar-primary-foreground: 222 47% 11%;
-    --sidebar-accent: 217 32% 17%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 32% 17%;
-    --sidebar-ring: 224 71.4% 4.1%;
+    --radius: 1rem;
+    /* 2xl rounded corners for a softer SaaS feel */
 
-    --glow-cyan: 210 100% 60%;
-    --glow-gold: 42 95% 65%;
-    --glow-purple: 265 85% 70%;
-    --surface-glass: 222 47% 10%;
-    --success: 150 80% 50%;
-    --warning: 42 95% 60%;
-    --danger: 0 75% 65%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 243 75% 59%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 96%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 243 75% 59%;
+
+    /* Custom tokens - Analytics Focus (Light Mode) */
+    --glow-cyan: 190 90% 45%;
+    --glow-gold: 43 100% 45%;
+    --glow-purple: 265 85% 55%;
+    --surface-glass: 0 0% 100%;
+    /* White glass */
+    --success: 142 71% 45%;
+    /* Validation Green #22C55E */
+    --warning: 38 92% 50%;
+    /* Warm Amber #F59E0B */
+    --danger: 0 84% 60%;
+    /* Risk Red #EF4444 */
   }
+
+  /* Completely remove the .dark class block to enforce pure light mode */
 }
 
 @layer base {
@@ -115,7 +83,7 @@
     color: hsl(var(--foreground));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Outfit', sans-serif;
   }
 
   h1,
@@ -130,53 +98,88 @@
 
 @layer utilities {
   .glass-card {
-    background-color: hsl(var(--card) / 0.8);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid hsl(var(--border) / 0.6);
-    border-radius: 0.75rem;
-    box-shadow: 0 4px 30px -10px hsl(var(--glow-cyan) / 0.08), 0 1px 3px hsl(var(--foreground) / 0.04);
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    /* Subtle shadow */
   }
 
-  .glass-card-hover {
-    background-color: hsl(var(--card) / 0.8);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid hsl(var(--border) / 0.6);
-    border-radius: 0.75rem;
-    transition: all 500ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
 
-  .glass-card-hover:hover {
-    box-shadow: 0 8px 40px -10px hsl(var(--glow-cyan) / 0.18), 0 2px 8px hsl(var(--foreground) / 0.06);
-    border-color: hsl(var(--primary) / 0.3);
-    transform: translateY(-4px);
-  }
 
   .gradient-text {
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
-    background-image: linear-gradient(135deg, hsl(var(--glow-cyan)), hsl(var(--glow-purple)));
+    background-image: linear-gradient(135deg, hsl(var(--foreground)), hsl(var(--muted-foreground)));
   }
 
-  .gradient-text-gold {
+  .gradient-text-cyan {
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
-    background-image: linear-gradient(135deg, hsl(var(--glow-gold)), hsl(var(--glow-cyan)));
+    background-image: linear-gradient(135deg, hsl(var(--glow-cyan)), #a5f3fc);
   }
 
   .glow-border {
-    box-shadow: 0 0 20px -5px hsl(var(--glow-cyan) / 0.2), 0 4px 15px -3px hsl(var(--glow-cyan) / 0.1);
+    box-shadow: 0 0 15px -3px hsl(var(--glow-cyan) / 0.2), inset 0 0 10px -3px hsl(var(--glow-cyan) / 0.1);
+    border-color: hsl(var(--glow-cyan) / 0.3);
   }
 
   .orb {
     position: absolute;
     border-radius: 9999px;
-    filter: blur(64px);
+    filter: blur(80px);
     opacity: 0.15;
     pointer-events: none;
+    z-index: -1;
+  }
+
+  .bg-grid {
+    background-size: 40px 40px;
+    background-image: linear-gradient(to right, hsl(var(--border) / 0.2) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.2) 1px, transparent 1px);
+    mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+  }
+
+  .bg-radial-gradient {
+    background: radial-gradient(circle at center, hsl(var(--primary) / 0.05) 0%, transparent 70%);
+  }
+
+  .glass-card-hover {
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  }
+
+  /* Desktop hover lift effect */
+  @media (min-width: 768px) {
+    .glass-card-hover:hover {
+      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+      border-color: hsl(var(--border));
+      transform: translateY(-4px);
+    }
+  }
+
+  /* Directional Compass Motif */
+  .compass-divider {
+    position: relative;
+    border-top: 1px dashed hsl(var(--border));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .compass-divider::after {
+    content: "◆";
+    position: absolute;
+    background: hsl(var(--background));
+    color: hsl(var(--primary));
+    font-size: 10px;
+    padding: 0 8px;
   }
 
   .text-balance {
@@ -184,6 +187,6 @@
   }
 
   .score-glow {
-    text-shadow: 0 0 30px hsl(var(--glow-gold) / 0.4);
+    text-shadow: 0 0 20px hsl(var(--glow-cyan) / 0.5);
   }
 }

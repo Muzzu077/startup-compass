@@ -165,3 +165,49 @@ export async function runFullAnalysis(
         scores,
     };
 }
+
+/**
+ * Interactive chat with a specific agent to refine its analysis.
+ */
+export async function chatWithAgent(
+    agentType: "market" | "critic" | "financial",
+    context: ValidationResult,
+    userQuestion: string
+): Promise<ValidationResult> {
+    const sectionData =
+        agentType === "market" ? context.marketAnalysis :
+            agentType === "critic" ? context.riskAnalysis :
+                context.financialAnalysis;
+
+    const prompt = `You are the ${agentType.toUpperCase()} agent for Startup Compass.
+Here is the originally structured idea:
+${JSON.stringify(context.structuredIdea, null, 2)}
+
+Here is YOUR current analysis output:
+${JSON.stringify(sectionData, null, 2)}
+
+The user has the following question, dispute, or clarification regarding your analysis:
+"${userQuestion}"
+
+Instructions:
+1. Address the user's point and REVISE your analysis accordingly. 
+2. Return ONLY a valid JSON object that exactly matches your original output schema.
+3. Keep the same JSON keys. Update the arrays/strings/scores to reflect the newly provided context.`;
+
+    if (agentType === "market") {
+        const updated = await callGemini<MarketAnalysis>(prompt);
+        context.marketAnalysis = updated;
+    } else if (agentType === "critic") {
+        const updated = await callGemini<RiskAnalysis>(prompt);
+        context.riskAnalysis = updated;
+    } else {
+        const updated = await callGemini<FinancialAnalysis>(prompt);
+        context.financialAnalysis = updated;
+    }
+
+    // Recompute scores based on modified agent analysis
+    context.scores = computeScores(context.marketAnalysis, context.riskAnalysis, context.financialAnalysis);
+
+    // Return a cloned object to trigger React state updates
+    return { ...context };
+}

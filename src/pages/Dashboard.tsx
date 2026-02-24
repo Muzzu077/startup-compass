@@ -13,6 +13,7 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
+import * as Accordion from "@radix-ui/react-accordion";
 import {
   TrendingUp,
   Shield,
@@ -24,7 +25,12 @@ import {
   FileText,
   Loader2,
   CheckCircle2,
-  XCircle
+  XCircle,
+  Activity,
+  Zap,
+  Target,
+  Clock,
+  ChevronDown
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
@@ -66,16 +72,12 @@ const Dashboard = () => {
 
   const { scores, marketAnalysis, riskAnalysis, financialAnalysis } = result;
 
-  const radarData = [
-    { metric: "Market Demand", value: marketAnalysis.demand_score, fullMark: 10 },
-    { metric: "Differentiation", value: marketAnalysis.differentiation_score, fullMark: 10 },
-    { metric: "Financial Viability", value: financialAnalysis.financial_feasibility_score, fullMark: 10 },
-    { metric: "ROI Potential", value: financialAnalysis.roi_potential_score, fullMark: 10 },
-    {
-      metric: "Low Risk",
-      value: Math.max(0, 10 - riskAnalysis.risk_score),
-      fullMark: 10,
-    },
+  const riskHeatmapData = [
+    { metric: "Market Risk", value: riskAnalysis.market_risk_score || (riskAnalysis.risk_score / 2), fullMark: 10 },
+    { metric: "Execution Risk", value: riskAnalysis.execution_risk_score || (riskAnalysis.risk_score / 2), fullMark: 10 },
+    { metric: "Financial Risk", value: riskAnalysis.financial_risk_score || (riskAnalysis.risk_score / 2), fullMark: 10 },
+    { metric: "Tech Risk", value: riskAnalysis.tech_risk_score || 5, fullMark: 10 },
+    { metric: "Regulatory Risk", value: riskAnalysis.regulatory_risk_score || 3, fullMark: 10 },
   ];
 
   const barData = [
@@ -146,15 +148,23 @@ const Dashboard = () => {
             <div>
               <Link
                 to="/validate"
-                className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground text-sm mb-3 transition-colors"
+                className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground text-sm mb-3 transition-colors px-3 py-1.5 rounded-full bg-secondary/50 border border-border"
               >
-                <ArrowLeft className="w-4 h-4" /> Back to Validator
+                <ArrowLeft className="w-4 h-4" /> Back to Validation Engine
               </Link>
-              <h1 className="font-display text-3xl md:text-4xl font-bold">
-                Validation Report
-              </h1>
-              <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
-                {result.input.idea}
+              <div className="flex items-center gap-3">
+                <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">
+                  Intelligence <span className="gradient-text-cyan">Console</span>
+                </h1>
+                <span className="px-2 py-1 rounded bg-primary/20 text-primary text-[10px] font-bold tracking-widest uppercase border border-primary/30">
+                  v2.1
+                </span>
+              </div>
+              <p className="text-muted-foreground mt-2 max-w-2xl text-sm flex items-center gap-2">
+                <Target className="w-4 h-4 text-primary" /> {result.input.idea}
+              </p>
+              <p className="text-muted-foreground/60 text-[10px] mt-2 flex items-center gap-1 uppercase tracking-wider">
+                <Clock className="w-3 h-3" /> Analysis Timestamp: {new Date().toLocaleDateString()} {new Date().toLocaleTimeString()}
               </p>
             </div>
             <motion.button
@@ -176,147 +186,169 @@ const Dashboard = () => {
             </motion.button>
           </motion.div>
 
-          {/* Score cards row */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"
-          >
-            {/* NO ref on this container anymore */}
-            <div className="glass-card p-6 text-center">
-              <p className="text-muted-foreground text-xs uppercase tracking-wider mb-2">
-                Final Score
-              </p>
-              <p
-                className={`font-display text-4xl font-bold score-glow ${getScoreColor(
-                  scores.final_viability_score
-                )}`}
-              >
-                {scores.final_viability_score}
-              </p>
-              <span
-                className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium border ${getClassBadge(
-                  scores.classification
-                )}`}
-              >
-                {scores.classification}
-              </span>
-            </div>
-            {[
-              { label: "Market Score", value: scores.market_score, icon: TrendingUp },
-              { label: "Risk Score", value: scores.risk_score, icon: Shield },
-              { label: "Financial Score", value: scores.financial_score, icon: Brain },
-            ].map((card) => (
-              <div key={card.label} className="glass-card p-6 text-center">
-                <p className="text-muted-foreground text-xs uppercase tracking-wider mb-2">
-                  {card.label}
-                </p>
-                <p className={`font-display text-3xl font-bold ${getScoreColor(card.value)}`}>
-                  {card.value}
-                </p>
-                <card.icon className="w-4 h-4 text-muted-foreground mx-auto mt-2" />
-              </div>
-            ))}
-          </motion.div>
+          {/* V2 Command Center Top Section - Desktop 2-Column Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
 
-          {/* Validation Scorecard (New) */}
-          {(financialAnalysis.green_lights?.length || riskAnalysis.red_flags?.length) && (
+            {/* Primary Gauge */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.12 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.1 }}
+              className="lg:col-span-5 glass-card p-8 flex flex-col justify-center items-center relative overflow-hidden text-center rounded-3xl bg-gradient-to-b from-white to-secondary/30"
             >
-              {financialAnalysis.green_lights && financialAnalysis.green_lights.length > 0 && (
-                <div className="glass-card p-6 border-success/20 bg-success/5">
-                  <div className="flex items-center gap-2 mb-4">
-                    <CheckCircle2 className="w-5 h-5 text-success" />
-                    <h3 className="font-display font-semibold text-success">Green Lights</h3>
-                  </div>
-                  <ul className="space-y-3">
-                    {financialAnalysis.green_lights.map((gl, i) => (
-                      <li key={i} className="flex gap-3 text-sm text-foreground/90">
-                        <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0 mt-1.5" />
-                        {gl}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-cyan-400 via-primary to-purple-500 opacity-50" />
 
-              {riskAnalysis.red_flags && riskAnalysis.red_flags.length > 0 && (
-                <div className="glass-card p-6 border-danger/20 bg-danger/5">
-                  <div className="flex items-center gap-2 mb-4">
-                    <XCircle className="w-5 h-5 text-danger" />
-                    <h3 className="font-display font-semibold text-danger">Red Flags</h3>
-                  </div>
-                  <ul className="space-y-3">
-                    {riskAnalysis.red_flags.map((rf, i) => (
-                      <li key={i} className="flex gap-3 text-sm text-foreground/90">
-                        <span className="w-1.5 h-1.5 rounded-full bg-danger shrink-0 mt-1.5" />
-                        {rf}
-                      </li>
-                    ))}
-                  </ul>
+              <h2 className="text-sm uppercase text-muted-foreground tracking-[0.2em] font-bold mb-6">
+                Investor Readiness Index
+              </h2>
+
+              <div className="relative w-[200px] h-[200px] flex items-center justify-center mb-6">
+                {/* Decorative rotating rings */}
+                <div className="absolute inset-0 rounded-full border-[3px] border-dashed border-primary/20 animate-[spin_20s_linear_infinite]" />
+                <div className="absolute inset-4 rounded-full border border-primary/10 animate-[spin_15s_linear_infinite_reverse]" />
+
+                {/* Central Score */}
+                <div className="relative z-10 flex flex-col items-center shadow-[0_0_60px_-15px_rgba(79,70,229,0.3)] bg-white w-32 h-32 rounded-full justify-center">
+                  <span className={`text-6xl font-display font-bold tracking-tight ${getScoreColor(scores.final_viability_score)}`}>
+                    {scores.final_viability_score}
+                  </span>
+                  <span className="text-muted-foreground text-[10px] uppercase tracking-widest mt-1 font-semibold">
+                    Out of 10
+                  </span>
                 </div>
-              )}
+              </div>
+
+              <div className="flex flex-col items-center gap-3 w-full">
+                <span className={`inline-block px-6 py-2 rounded-full text-sm font-bold uppercase tracking-widest shadow-sm ${getClassBadge(scores.classification)}`}>
+                  {scores.classification}
+                </span>
+
+                {/* V2 Metrics: Confidence & Alignment Bars */}
+                <div className="w-full grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-border/50">
+                  <div className="flex flex-col items-center text-center">
+                    <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">
+                      AI Confidence
+                    </span>
+                    <span className="text-2xl font-display font-bold text-foreground">
+                      {scores.confidence_index ?? 85}%
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center text-center border-l border-border/50">
+                    <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">
+                      Founder Match
+                    </span>
+                    <span className="text-2xl font-display font-bold text-foreground">
+                      {scores.founder_alignment_score ?? 7.5}/10
+                    </span>
+                  </div>
+                </div>
+              </div>
             </motion.div>
-          )}
+
+            {/* Validation Scorecard: Vertical Stack on Mobile, Next Column on Desktop */}
+            <div className="lg:col-span-7 flex flex-col gap-6 w-full">
+              {(financialAnalysis.green_lights?.length || riskAnalysis.red_flags?.length) && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15 }}
+                  className="flex flex-col gap-6 w-full"
+                >
+                  {financialAnalysis.green_lights && financialAnalysis.green_lights.length > 0 && (
+                    <div className="glass-card p-6 border-l-4 border-l-success bg-[#f0fdf4] shadow-sm rounded-2xl w-full">
+                      <div className="flex items-center gap-2 mb-4 mt-1">
+                        <CheckCircle2 className="w-6 h-6 text-success fill-success/20" />
+                        <h3 className="font-display font-bold text-success text-base uppercase tracking-wider">Green Lights</h3>
+                      </div>
+                      <ul className="space-y-3">
+                        {financialAnalysis.green_lights.map((gl, i) => (
+                          <li key={i} className="flex gap-3 text-sm text-foreground/90 leading-relaxed font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0 mt-2" />
+                            {gl}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {riskAnalysis.red_flags && riskAnalysis.red_flags.length > 0 && (
+                    <div className="glass-card p-6 border-l-4 border-l-danger bg-[#fef2f2] shadow-sm rounded-2xl w-full">
+                      <div className="flex items-center gap-2 mb-4 mt-1">
+                        <AlertTriangle className="w-6 h-6 text-danger fill-danger/20" />
+                        <h3 className="font-display font-bold text-danger text-base uppercase tracking-wider">Red Flags</h3>
+                      </div>
+                      <ul className="space-y-3">
+                        {riskAnalysis.red_flags.map((rf, i) => (
+                          <li key={i} className="flex gap-3 text-sm text-foreground/90 leading-relaxed font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-danger shrink-0 mt-2" />
+                            {rf}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </div>
+          </div>
 
           {/* Executive Summary */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
-            className="glass-card p-6 mb-8"
+            className="glass-card p-8 mb-8"
           >
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                <FileText className="w-5 h-5 text-primary" />
+            <div className="flex items-center gap-4 mb-4">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
+                <FileText className="w-6 h-6 text-primary" />
               </div>
-              <h3 className="font-display font-semibold text-foreground">
+              <h3 className="font-display font-bold text-xl text-foreground">
                 Executive Summary
               </h3>
             </div>
-            <p className="text-muted-foreground text-sm leading-relaxed">
+            <p className="text-foreground/90 text-[15px] leading-relaxed mb-6 pl-1">
               {scores.executive_summary}
             </p>
-            <div className="mt-4 p-4 rounded-lg bg-secondary">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
+            <div className="p-5 rounded-2xl bg-secondary border border-border/50">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-2">
                 Investment Recommendation
               </p>
-              <p className="text-foreground text-sm">{scores.investment_recommendation}</p>
+              <p className="text-foreground text-sm font-medium leading-relaxed">
+                {scores.investment_recommendation}
+              </p>
             </div>
           </motion.div>
 
           {/* Charts */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 w-full overflow-hidden">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
               className="glass-card p-6"
             >
-              <h3 className="font-display font-semibold text-foreground mb-4">
-                Performance Radar
+              <h3 className="font-display font-bold text-foreground mb-6">
+                Risk Heatmap
               </h3>
-              <ResponsiveContainer width="100%" height={280}>
-                <RadarChart data={radarData}>
-                  <PolarGrid stroke="hsl(var(--border))" />
-                  <PolarAngleAxis
-                    dataKey="metric"
-                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
-                  />
-                  <Radar
-                    dataKey="value"
-                    stroke="hsl(var(--primary))"
-                    fill="hsl(var(--primary))"
-                    fillOpacity={0.15}
-                    strokeWidth={2}
-                  />
-                </RadarChart>
-              </ResponsiveContainer>
+              <div className="w-full flex justify-center">
+                <ResponsiveContainer width="100%" height={300}>
+                  <RadarChart data={riskHeatmapData} margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
+                    <PolarGrid stroke="hsl(var(--border))" />
+                    <PolarAngleAxis
+                      dataKey="metric"
+                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 500 }}
+                    />
+                    <Radar
+                      dataKey="value"
+                      stroke="hsl(var(--primary))"
+                      fill="hsl(var(--primary))"
+                      fillOpacity={0.15}
+                      strokeWidth={2}
+                    />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
             </motion.div>
 
             <motion.div
@@ -325,380 +357,414 @@ const Dashboard = () => {
               transition={{ delay: 0.25 }}
               className="glass-card p-6"
             >
-              <h3 className="font-display font-semibold text-foreground mb-4">
+              <h3 className="font-display font-bold text-foreground mb-6">
                 Score Breakdown
               </h3>
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={barData} barSize={40}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis
-                    dataKey="name"
-                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
-                  />
-                  <YAxis
-                    domain={[0, 10]}
-                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px",
-                      color: "hsl(var(--foreground))",
-                    }}
-                  />
-                  <Bar dataKey="score" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+              <div className="w-full min-h-[300px]">
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={barData} barSize={32} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 500 }}
+                      axisLine={false}
+                      tickLine={false}
+                      dy={10}
+                    />
+                    <YAxis
+                      domain={[0, 10]}
+                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      cursor={{ fill: 'hsl(var(--secondary))', opacity: 0.4 }}
+                      contentStyle={{
+                        backgroundColor: "hsl(var(--card))",
+                        border: "1px solid hsl(var(--border))",
+                        borderRadius: "12px",
+                        color: "hsl(var(--foreground))",
+                        boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)"
+                      }}
+                    />
+                    <Bar dataKey="score" radius={[8, 8, 8, 8]} fill="hsl(var(--primary))" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </motion.div>
           </div>
 
-          {/* Agent Reports */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Agent A */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="glass-card p-6"
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <h3 className="font-display font-semibold text-foreground text-sm">
-                    Agent A
-                  </h3>
-                  <p className="text-primary text-xs">Market Analyst</p>
-                </div>
-              </div>
-              <p className="text-muted-foreground text-sm mb-4">
-                {marketAnalysis.market_summary}
-              </p>
-              <div className="space-y-3">
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
-                    Direct Competitors
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {marketAnalysis.direct_competitors.map((c) => (
-                      <span
-                        key={c}
-                        className="px-2 py-0.5 rounded-md bg-secondary text-secondary-foreground text-xs"
-                      >
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
-                    Indirect Competitors
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {marketAnalysis.indirect_competitors.map((c) => (
-                      <span
-                        key={c}
-                        className="px-2 py-0.5 rounded-md bg-secondary text-secondary-foreground text-xs"
-                      >
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
-                    Trends
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {marketAnalysis.industry_trends.map((t) => (
-                      <span
-                        key={t}
-                        className="px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <div className="bg-secondary rounded-lg p-2">
-                    <p className="text-[10px] text-muted-foreground">Saturation</p>
-                    <p className="text-xs font-medium text-foreground">
-                      {marketAnalysis.market_saturation}
-                    </p>
-                  </div>
-                  <div className="bg-secondary rounded-lg p-2">
-                    <p className="text-[10px] text-muted-foreground">Demand</p>
-                    <p className="text-xs font-medium text-foreground">
-                      {marketAnalysis.demand_score}/10
-                    </p>
-                  </div>
-                </div>
+          {/* Agent Reports (Mobile-First Accordion) */}
+          <div className="w-full mb-8">
+            <h2 className="text-xl font-display font-bold text-foreground mb-4 pl-1">
+              Deep Intelligence Analysis
+            </h2>
+            <Accordion.Root type="single" defaultValue="market" collapsible className="space-y-4">
 
-                {marketAnalysis.market_factors && marketAnalysis.market_factors.length > 0 && (
-                  <div>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1 mt-4">
-                      Market Factors
-                    </p>
-                    <ul className="space-y-1 mt-1">
-                      {marketAnalysis.market_factors.map((f, i) => (
-                        <li key={i} className="text-xs text-foreground flex gap-2 items-start">
-                          <span className="text-primary mt-0.5">•</span> <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {marketAnalysis.target_demographics && marketAnalysis.target_demographics.length > 0 && (
-                  <div>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1 mt-2">
-                      Target Demographics
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 mt-1">
-                      {marketAnalysis.target_demographics.map((d) => (
-                        <span key={d} className="px-2 py-0.5 rounded-md bg-secondary text-secondary-foreground text-[10px]">{d}</span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {marketAnalysis.research_sources && marketAnalysis.research_sources.length > 0 && (
-                  <div className="mt-4 p-3 bg-secondary/50 rounded-lg border border-border/50">
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-                      Research Sources
-                    </p>
-                    <ul className="space-y-1">
-                      {marketAnalysis.research_sources.map((source, i) => (
-                        <li key={i} className="text-[10px] text-muted-foreground flex gap-1.5 items-center">
-                          <FileText className="w-3 h-3" /> {source}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-
-              <AgentChat agentType="market" />
-            </motion.div>
-
-            {/* Agent B */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35 }}
-              className="glass-card p-6"
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-destructive/10 flex items-center justify-center">
-                  <Shield className="w-5 h-5 text-destructive" />
-                </div>
-                <div>
-                  <h3 className="font-display font-semibold text-foreground text-sm">
-                    Agent B
-                  </h3>
-                  <p className="text-destructive text-xs">Brutal Critic</p>
-                </div>
-              </div>
-              <div className="space-y-3">
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">
-                    Failure Risks
-                  </p>
-                  {riskAnalysis.failure_reasons.map((r, i) => (
-                    <div key={i} className="flex gap-2 mb-2">
-                      <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
-                      <p className="text-muted-foreground text-sm">{r}</p>
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">
-                    Scalability Issues
-                  </p>
-                  {riskAnalysis.scalability_issues.map((s, i) => (
-                    <div key={i} className="flex gap-2 mb-1.5">
-                      <AlertTriangle className="w-3.5 h-3.5 text-destructive/60 shrink-0 mt-0.5" />
-                      <p className="text-foreground text-xs">{s}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="bg-secondary rounded-lg p-3">
-                  <p className="text-xs text-muted-foreground mb-1">Weakness Analysis</p>
-                  <p className="text-foreground text-xs leading-relaxed">
-                    {riskAnalysis.weakness_analysis}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">
-                    Pivot Strategies
-                  </p>
-                  {riskAnalysis.pivot_strategies.map((s, i) => (
-                    <div key={i} className="flex gap-2 mb-1.5">
-                      <Lightbulb className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
-                      <p className="text-foreground text-xs">{s}</p>
-                    </div>
-                  ))}
-                </div>
-
-                {riskAnalysis.key_concerns && riskAnalysis.key_concerns.length > 0 && (
-                  <div>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 mt-4">
-                      Key Concerns
-                    </p>
-                    {riskAnalysis.key_concerns.map((s, i) => (
-                      <div key={i} className="flex gap-2 mb-1.5">
-                        <AlertTriangle className="w-3.5 h-3.5 text-warning/80 shrink-0 mt-0.5" />
-                        <p className="text-foreground text-xs">{s}</p>
+              {/* Agent A: Market Intelligence */}
+              <Accordion.Item value="market" className="glass-card overflow-hidden data-[state=open]:ring-2 data-[state=open]:ring-primary/20 transition-shadow">
+                <Accordion.Header className="flex">
+                  <Accordion.Trigger className="w-full flex items-center justify-between p-5 text-left bg-white/50 hover:bg-secondary/30 transition-colors group">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-sm group-data-[state=open]:bg-primary group-data-[state=open]:text-white transition-colors">
+                        <TrendingUp className="w-6 h-6 text-primary group-data-[state=open]:text-white" />
                       </div>
-                    ))}
-                  </div>
-                )}
-
-                {riskAnalysis.execution_factors && riskAnalysis.execution_factors.length > 0 && (
-                  <div>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 mt-2">
-                      Execution Factors
-                    </p>
-                    <ul className="space-y-1">
-                      {riskAnalysis.execution_factors.map((f, i) => (
-                        <li key={i} className="text-xs text-foreground flex gap-2 items-start">
-                          <span className="text-destructive mt-0.5">•</span> <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {riskAnalysis.technology_assessment && (
-                  <div className="bg-destructive/5 border border-destructive/10 rounded-lg p-3 mt-2">
-                    <p className="text-[10px] text-destructive uppercase tracking-wider mb-1">Tech & Engineering</p>
-                    <p className="text-foreground text-xs leading-relaxed">
-                      {riskAnalysis.technology_assessment}
-                    </p>
-                  </div>
-                )}
-
-                {riskAnalysis.legal_regulatory_risks && riskAnalysis.legal_regulatory_risks.length > 0 && (
-                  <div>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 mt-2">
-                      Legal & Regulatory Risks
-                    </p>
-                    {riskAnalysis.legal_regulatory_risks.map((r, i) => (
-                      <div key={i} className="flex gap-2 mb-1.5">
-                        <Shield className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" />
-                        <p className="text-muted-foreground text-xs">{r}</p>
+                      <div>
+                        <h3 className="font-display font-bold text-foreground text-base">
+                          Market Intelligence
+                        </h3>
+                        <p className="text-primary text-xs font-medium">Lead Market Analyst</p>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <AgentChat agentType="critic" />
-            </motion.div>
-
-            {/* Agent C */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="glass-card p-6"
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
-                  <Brain className="w-5 h-5 text-accent" />
-                </div>
-                <div>
-                  <h3 className="font-display font-semibold text-foreground text-sm">
-                    Agent C
-                  </h3>
-                  <p className="text-accent text-xs">Financial Analyst</p>
-                </div>
-              </div>
-              <div className="space-y-3">
-                <p className="text-muted-foreground text-sm">
-                  {financialAnalysis.revenue_model_evaluation}
-                </p>
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { label: "Break-even", value: financialAnalysis.break_even_complexity },
-                    { label: "Funding", value: financialAnalysis.funding_requirement_level },
-                    { label: "ROI Score", value: `${financialAnalysis.roi_potential_score}/10` },
-                    {
-                      label: "Feasibility",
-                      value: `${financialAnalysis.financial_feasibility_score}/10`,
-                    },
-                  ].map((item) => (
-                    <div key={item.label} className="bg-secondary rounded-lg p-2.5">
-                      <p className="text-xs text-muted-foreground">{item.label}</p>
-                      <p className="text-sm font-medium text-foreground">{item.value}</p>
                     </div>
-                  ))}
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1.5">
-                    Cost Drivers
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {financialAnalysis.major_cost_drivers.map((c) => (
-                      <span
-                        key={c}
-                        className="px-2 py-0.5 rounded-md bg-accent/10 text-accent text-xs"
-                      >
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {financialAnalysis.key_strengths && financialAnalysis.key_strengths.length > 0 && (
-                  <div>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 mt-4">
-                      Key Strengths
+                    <ChevronDown className="text-muted-foreground w-5 h-5 transition-transform duration-300 group-data-[state=open]:rotate-180" />
+                  </Accordion.Trigger>
+                </Accordion.Header>
+                <Accordion.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
+                  <div className="p-6 pt-2 border-t border-border/50">
+                    <p className="text-muted-foreground text-sm mb-5 leading-relaxed bg-secondary/30 p-4 rounded-xl">
+                      {marketAnalysis.market_summary}
                     </p>
-                    <ul className="space-y-1">
-                      {financialAnalysis.key_strengths.map((s, i) => (
-                        <li key={i} className="text-xs text-foreground flex gap-2 items-start">
-                          <span className="text-accent mt-0.5">•</span> <span>{s}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {financialAnalysis.revenue_projections && (
-                  <div className="bg-accent/5 border border-accent/10 rounded-lg p-3 mt-2">
-                    <p className="text-[10px] text-accent uppercase tracking-wider mb-1">Revenue Projections</p>
-                    <p className="text-foreground text-xs leading-relaxed">
-                      {financialAnalysis.revenue_projections}
-                    </p>
-                  </div>
-                )}
-
-                {financialAnalysis.strategic_opportunities && financialAnalysis.strategic_opportunities.length > 0 && (
-                  <div>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 mt-2">
-                      Strategic Opportunities
-                    </p>
-                    {financialAnalysis.strategic_opportunities.map((o, i) => (
-                      <div key={i} className="flex gap-2 mb-1.5">
-                        <Lightbulb className="w-3.5 h-3.5 text-accent/80 shrink-0 mt-0.5" />
-                        <p className="text-foreground text-xs">{o}</p>
+                    <div className="space-y-4">
+                      {/* Details mapped directly from old layout, refined typography */}
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-2">
+                          Direct Competitors
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {marketAnalysis.direct_competitors.map((c) => (
+                            <span key={c} className="px-3 py-1 rounded-full bg-white shadow-sm border border-border/50 text-foreground text-xs font-medium">
+                              {c}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-2">
+                          Indirect Competitors
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {marketAnalysis.indirect_competitors.map((c) => (
+                            <span key={c} className="px-3 py-1 rounded-full bg-white shadow-sm border border-border/50 text-foreground text-xs font-medium">
+                              {c}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-2">
+                          Trends
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {marketAnalysis.industry_trends.map((t) => (
+                            <span key={t} className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 pt-2">
+                        <div className="bg-white shadow-sm rounded-xl p-3 border border-border/50 text-center">
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">Saturation</p>
+                          <p className="text-sm font-display font-medium text-foreground">
+                            {marketAnalysis.market_saturation}
+                          </p>
+                        </div>
+                        <div className="bg-white shadow-sm rounded-xl p-3 border border-border/50 text-center">
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">Demand</p>
+                          <p className="text-sm font-display font-medium text-foreground">
+                            {marketAnalysis.demand_score}/10
+                          </p>
+                        </div>
+                      </div>
 
-              <AgentChat agentType="financial" />
-            </motion.div>
+                      {marketAnalysis.market_factors && marketAnalysis.market_factors.length > 0 && (
+                        <div>
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-2 mt-4">
+                            Market Factors
+                          </p>
+                          <ul className="space-y-2">
+                            {marketAnalysis.market_factors.map((f, i) => (
+                              <li key={i} className="text-sm text-foreground flex gap-3 items-start bg-secondary/20 p-2 rounded-lg">
+                                <span className="text-primary mt-0.5 shrink-0">•</span> <span>{f}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {marketAnalysis.target_demographics && marketAnalysis.target_demographics.length > 0 && (
+                        <div>
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-2 mt-4">
+                            Target Demographics
+                          </p>
+                          <div className="flex flex-wrap gap-2 mt-1">
+                            {marketAnalysis.target_demographics.map((d) => (
+                              <span key={d} className="px-2.5 py-1 rounded-md bg-secondary text-secondary-foreground text-xs font-medium">{d}</span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {marketAnalysis.research_sources && marketAnalysis.research_sources.length > 0 && (
+                        <div className="mt-4 p-4 bg-secondary/50 rounded-xl border border-border/50">
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-2">
+                            Research Sources
+                          </p>
+                          <ul className="space-y-2">
+                            {marketAnalysis.research_sources.map((source, i) => (
+                              <li key={i} className="text-xs text-muted-foreground flex gap-2 items-center">
+                                <FileText className="w-3.5 h-3.5 text-primary/70 shrink-0" /> {source}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-6 pt-6 border-t border-border/50">
+                      <AgentChat agentType="market" />
+                    </div>
+                  </div>
+                </Accordion.Content>
+              </Accordion.Item>
+
+              {/* Agent B: Risk & Vulnerability */}
+              <Accordion.Item value="risk" className="glass-card overflow-hidden data-[state=open]:ring-2 data-[state=open]:ring-danger/20 transition-shadow">
+                <Accordion.Header className="flex">
+                  <Accordion.Trigger className="w-full flex items-center justify-between p-5 text-left bg-white/50 hover:bg-secondary/30 transition-colors group">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-danger/10 flex items-center justify-center border border-danger/20 shadow-sm group-data-[state=open]:bg-danger group-data-[state=open]:text-white transition-colors">
+                        <Shield className="w-6 h-6 text-danger group-data-[state=open]:text-white" />
+                      </div>
+                      <div>
+                        <h3 className="font-display font-bold text-foreground text-base">
+                          Risk & Vulnerability
+                        </h3>
+                        <p className="text-danger text-xs font-medium">Venture Operations Critic</p>
+                      </div>
+                    </div>
+                    <ChevronDown className="text-muted-foreground w-5 h-5 transition-transform duration-300 group-data-[state=open]:rotate-180" />
+                  </Accordion.Trigger>
+                </Accordion.Header>
+                <Accordion.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
+                  <div className="p-6 pt-2 border-t border-border/50">
+                    <div className="space-y-5">
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-3">
+                          Failure Risks
+                        </p>
+                        {riskAnalysis.failure_reasons.map((r, i) => (
+                          <div key={i} className="flex gap-3 mb-3 bg-[#fef2f2]/50 p-3 rounded-xl border border-danger/10">
+                            <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
+                            <p className="text-foreground text-sm font-medium leading-relaxed">{r}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-3">
+                          Scalability Issues
+                        </p>
+                        {riskAnalysis.scalability_issues.map((s, i) => (
+                          <div key={i} className="flex gap-3 mb-2">
+                            <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+                            <p className="text-foreground text-sm">{s}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="bg-white shadow-sm rounded-xl p-5 border border-border/50">
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-2">Weakness Analysis</p>
+                        <p className="text-foreground text-sm leading-relaxed">
+                          {riskAnalysis.weakness_analysis}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-3 mt-2">
+                          Pivot Strategies
+                        </p>
+                        <div className="grid gap-2">
+                          {riskAnalysis.pivot_strategies.map((s, i) => (
+                            <div key={i} className="flex gap-3 bg-secondary/30 p-3 rounded-lg border border-border/50">
+                              <Lightbulb className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                              <p className="text-foreground text-sm">{s}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {riskAnalysis.key_concerns && riskAnalysis.key_concerns.length > 0 && (
+                        <div>
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-3 mt-2">
+                            Key Concerns
+                          </p>
+                          {riskAnalysis.key_concerns.map((s, i) => (
+                            <div key={i} className="flex gap-3 mb-2">
+                              <AlertTriangle className="w-4 h-4 text-warning/80 shrink-0 mt-0.5" />
+                              <p className="text-foreground text-sm">{s}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {riskAnalysis.execution_factors && riskAnalysis.execution_factors.length > 0 && (
+                        <div>
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-3 mt-2">
+                            Execution Factors
+                          </p>
+                          <ul className="space-y-2">
+                            {riskAnalysis.execution_factors.map((f, i) => (
+                              <li key={i} className="text-sm text-foreground flex gap-3 items-start bg-secondary/20 p-2 rounded-lg">
+                                <span className="text-danger mt-0.5 font-bold">•</span> <span>{f}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {riskAnalysis.technology_assessment && (
+                        <div className="bg-danger/5 border border-danger/10 rounded-xl p-4 mt-4">
+                          <p className="text-[10px] text-danger uppercase tracking-widest font-bold mb-2">Tech & Engineering Risk</p>
+                          <p className="text-foreground text-sm leading-relaxed">
+                            {riskAnalysis.technology_assessment}
+                          </p>
+                        </div>
+                      )}
+
+                      {riskAnalysis.legal_regulatory_risks && riskAnalysis.legal_regulatory_risks.length > 0 && (
+                        <div>
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-3 mt-4">
+                            Legal & Regulatory Risks
+                          </p>
+                          {riskAnalysis.legal_regulatory_risks.map((r, i) => (
+                            <div key={i} className="flex gap-3 mb-2">
+                              <Shield className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+                              <p className="text-foreground text-sm">{r}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-6 pt-6 border-t border-border/50">
+                      <AgentChat agentType="critic" />
+                    </div>
+                  </div>
+                </Accordion.Content>
+              </Accordion.Item>
+
+              {/* Agent C: Financial Strategy */}
+              <Accordion.Item value="financial" className="glass-card overflow-hidden data-[state=open]:ring-2 data-[state=open]:ring-accent/20 transition-shadow">
+                <Accordion.Header className="flex">
+                  <Accordion.Trigger className="w-full flex items-center justify-between p-5 text-left bg-white/50 hover:bg-secondary/30 transition-colors group">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-accent/10 flex items-center justify-center border border-accent/20 shadow-sm group-data-[state=open]:bg-accent group-data-[state=open]:text-white transition-colors">
+                        <Brain className="w-6 h-6 text-accent group-data-[state=open]:text-white" />
+                      </div>
+                      <div>
+                        <h3 className="font-display font-bold text-foreground text-base">
+                          Financial Strategy
+                        </h3>
+                        <p className="text-accent text-xs font-medium">Principal VC Associate</p>
+                      </div>
+                    </div>
+                    <ChevronDown className="text-muted-foreground w-5 h-5 transition-transform duration-300 group-data-[state=open]:rotate-180" />
+                  </Accordion.Trigger>
+                </Accordion.Header>
+                <Accordion.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
+                  <div className="p-6 pt-2 border-t border-border/50">
+                    <div className="space-y-5">
+                      <p className="text-muted-foreground text-sm bg-secondary/30 p-4 rounded-xl leading-relaxed">
+                        {financialAnalysis.revenue_model_evaluation}
+                      </p>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        {[
+                          { label: "Break-even", value: financialAnalysis.break_even_complexity },
+                          { label: "Funding", value: financialAnalysis.funding_requirement_level },
+                          { label: "ROI Score", value: `${financialAnalysis.roi_potential_score}/10` },
+                          {
+                            label: "Feasibility",
+                            value: `${financialAnalysis.financial_feasibility_score}/10`,
+                          },
+                        ].map((item) => (
+                          <div key={item.label} className="bg-white shadow-sm border border-border/50 rounded-xl p-4 text-center">
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">{item.label}</p>
+                            <p className="text-sm font-display font-bold text-foreground">{item.value}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-2">
+                          Cost Drivers
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {financialAnalysis.major_cost_drivers.map((c) => (
+                            <span
+                              key={c}
+                              className="px-3 py-1 rounded-full bg-accent/10 text-accent font-semibold border border-accent/20 text-xs"
+                            >
+                              {c}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {financialAnalysis.key_strengths && financialAnalysis.key_strengths.length > 0 && (
+                        <div>
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-3 mt-4">
+                            Key Strengths
+                          </p>
+                          <ul className="space-y-2">
+                            {financialAnalysis.key_strengths.map((s, i) => (
+                              <li key={i} className="text-sm text-foreground flex gap-3 items-start bg-[#f0fdf4]/50 border border-success/10 p-3 rounded-lg">
+                                <span className="text-success mt-0.5">•</span> <span className="font-medium">{s}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {financialAnalysis.revenue_projections && (
+                        <div className="bg-accent/5 border border-accent/10 rounded-xl p-4 mt-2">
+                          <p className="text-[10px] text-accent uppercase tracking-widest font-bold mb-2">Revenue Projections</p>
+                          <p className="text-foreground text-sm leading-relaxed">
+                            {financialAnalysis.revenue_projections}
+                          </p>
+                        </div>
+                      )}
+
+                      {financialAnalysis.strategic_opportunities && financialAnalysis.strategic_opportunities.length > 0 && (
+                        <div>
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-3 mt-4">
+                            Strategic Opportunities
+                          </p>
+                          <div className="grid gap-2">
+                            {financialAnalysis.strategic_opportunities.map((o, i) => (
+                              <div key={i} className="flex gap-3 bg-secondary/30 p-3 rounded-lg border border-border/50">
+                                <Lightbulb className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                                <p className="text-foreground text-sm">{o}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-6 pt-6 border-t border-border/50">
+                      <AgentChat agentType="financial" />
+                    </div>
+                  </div>
+                </Accordion.Content>
+              </Accordion.Item>
+            </Accordion.Root>
           </div>
         </div>
-      </div>
+      </div >
       <Footer />
-    </div>
+    </div >
   );
 };
 

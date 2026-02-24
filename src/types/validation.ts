@@ -1,10 +1,13 @@
-// ─── Form Input ──────────────────────────────────────────────
 export interface IdeaInput {
   idea: string;
   targetMarket: string;
   industry: string;
   pricingModel: string;
   geographicFocus?: string;
+  // V2 Strategic Toggles
+  founderBackground?: string;
+  scenarioToggle?: "B2B" | "B2C" | "B2B2C" | "D2C" | "Marketplace";
+  investorPersona?: "Conservative VC" | "Aggressive Angel" | "Bootstrap Mentor" | "Standard";
 }
 
 // ─── Step 1: Idea Structuring ────────────────────────────────
@@ -45,6 +48,13 @@ export interface RiskAnalysis {
   execution_factors?: string[];
   technology_assessment?: string;
   legal_regulatory_risks?: string[];
+
+  // V2 Risk Heatmap Metrics (0-10)
+  market_risk_score?: number;
+  execution_risk_score?: number;
+  financial_risk_score?: number;
+  tech_risk_score?: number;
+  regulatory_risk_score?: number;
 }
 
 // ─── Agent C: Financial Analyst ──────────────────────────────
@@ -71,6 +81,11 @@ export interface AggregatedScores {
   classification: "High Risk" | "Moderate Potential" | "Strong Potential";
   investment_recommendation: string;
   executive_summary: string;
+
+  // V2 Strategic Core Metrics
+  founder_alignment_score?: number; // 0-10 match
+  confidence_index?: number; // 0-100 AI Confidence
+  competitive_gap_points?: string[]; // Bullet points
 }
 
 // ─── Full Validation Result ──────────────────────────────────

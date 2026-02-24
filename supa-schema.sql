@@ -7,7 +7,7 @@ CREATE TABLE public.validations (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
   idea_summary TEXT NOT NULL,
   classification TEXT NOT NULL,
-  final_score INTEGER NOT NULL,
+  final_score NUMERIC(4,1) NOT NULL,
   result JSONB NOT NULL,
   is_public BOOLEAN DEFAULT false
 );

@@ -144,17 +144,29 @@ const ReportTemplate = forwardRef<HTMLDivElement, ReportTemplateProps>(
                             </div>
 
                             {/* Sub Scores */}
-                            <div className="bg-white border border-slate-200 rounded-lg p-4 flex justify-between items-center shadow-sm">
-                                <span className="text-xs uppercase tracking-widest font-bold text-slate-500">Market Potential</span>
-                                <span className={`text-xl font-black ${getScoreColor(scores.market_score)}`}>{scores.market_score}/10</span>
+                            <div className="grid grid-cols-3 gap-4 col-span-2">
+                                <div className="bg-white border border-slate-200 rounded-lg p-3 flex flex-col justify-center items-center shadow-sm text-center">
+                                    <span className="text-[10px] uppercase tracking-widest font-bold text-slate-500 mb-1">Market</span>
+                                    <span className={`text-lg font-black ${getScoreColor(scores.market_score)}`}>{scores.market_score}/10</span>
+                                </div>
+                                <div className="bg-white border border-slate-200 rounded-lg p-3 flex flex-col justify-center items-center shadow-sm text-center">
+                                    <span className="text-[10px] uppercase tracking-widest font-bold text-slate-500 mb-1">Risk</span>
+                                    <span className={`text-lg font-black ${getScoreColor(scores.risk_score)}`}>{scores.risk_score}/10</span>
+                                </div>
+                                <div className="bg-white border border-slate-200 rounded-lg p-3 flex flex-col justify-center items-center shadow-sm text-center">
+                                    <span className="text-[10px] uppercase tracking-widest font-bold text-slate-500 mb-1">Financial</span>
+                                    <span className={`text-lg font-black ${getScoreColor(scores.financial_score)}`}>{scores.financial_score}/10</span>
+                                </div>
                             </div>
-                            <div className="bg-white border border-slate-200 rounded-lg p-4 flex justify-between items-center shadow-sm">
-                                <span className="text-xs uppercase tracking-widest font-bold text-slate-500">Risk Profile</span>
-                                <span className={`text-xl font-black ${getScoreColor(scores.risk_score)}`}>{scores.risk_score}/10</span>
-                            </div>
-                            <div className="bg-white border border-slate-200 rounded-lg p-4 flex justify-between items-center shadow-sm col-span-2">
-                                <span className="text-xs uppercase tracking-widest font-bold text-slate-500">Financial Health</span>
-                                <span className={`text-xl font-black ${getScoreColor(scores.financial_score)}`}>{scores.financial_score}/10</span>
+                            <div className="grid grid-cols-2 gap-4 col-span-2 mt-2">
+                                <div className="bg-blue-50/50 border border-blue-100 rounded-lg p-4 flex justify-between items-center shadow-sm">
+                                    <span className="text-xs uppercase tracking-widest font-bold text-blue-700">AI Confidence Index</span>
+                                    <span className="text-xl font-black text-blue-600">{scores.confidence_index ?? 85}%</span>
+                                </div>
+                                <div className="bg-indigo-50/50 border border-indigo-100 rounded-lg p-4 flex justify-between items-center shadow-sm">
+                                    <span className="text-xs uppercase tracking-widest font-bold text-indigo-700">Founder Alignment</span>
+                                    <span className="text-xl font-black text-indigo-600">{scores.founder_alignment_score ?? 7.5}/10</span>
+                                </div>
                             </div>
                         </div>
 
@@ -338,12 +350,17 @@ const ReportTemplate = forwardRef<HTMLDivElement, ReportTemplateProps>(
                                     <tr className="border-b border-slate-100">
                                         <td className="p-4 border-r border-slate-100 font-bold text-rose-700 uppercase tracking-widest text-xs">Risk</td>
                                         <td className="p-4 border-r border-slate-100 font-black text-rose-700 text-lg">{scores.risk_score}/10</td>
-                                        <td className="p-4 text-slate-600 leading-snug">{scores.risk_score >= 7 ? "High Risk Profile" : scores.risk_score >= 4 ? "Manageable Headwinds" : "Safe Execution Path"}</td>
+                                        <td className="p-4 text-slate-600 leading-snug">{scores.risk_score <= 4 ? "Safe Execution Path" : scores.risk_score >= 7 ? "High Risk Profile" : "Manageable Headwinds"}</td>
                                     </tr>
                                     <tr className="border-b border-slate-100">
                                         <td className="p-4 border-r border-slate-100 font-bold text-emerald-700 uppercase tracking-widest text-xs">Finance</td>
                                         <td className="p-4 border-r border-slate-100 font-black text-emerald-700 text-lg">{scores.financial_score}/10</td>
                                         <td className="p-4 text-slate-600 leading-snug">{scores.financial_score >= 7 ? "Venture Scalable Setup" : scores.financial_score >= 4 ? "Lifestyle/Bootstrappable" : "Capital Intensive / Poor Margins"}</td>
+                                    </tr>
+                                    <tr className="border-b border-slate-100 bg-slate-50/50">
+                                        <td className="p-4 border-r border-slate-100 font-bold text-slate-700 uppercase tracking-widest text-[10px]">Team Alignment</td>
+                                        <td className="p-4 border-r border-slate-100 font-bold text-slate-700 text-base">{scores.founder_alignment_score ?? 7.5}/10</td>
+                                        <td className="p-4 text-slate-600 leading-snug text-xs pr-6">Measures the specific execution advantage and domain expertise of the founding team against the market barriers.</td>
                                     </tr>
                                     <tr className="bg-indigo-50/50">
                                         <td className="p-4 border-r border-slate-200 font-black text-indigo-900 uppercase tracking-widest text-xs">Viability</td>

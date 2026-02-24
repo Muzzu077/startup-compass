@@ -20,7 +20,7 @@ interface ValidationContextValue {
     /** Error message if analysis failed */
     error: string | null;
     /** Run the full analysis pipeline */
-    analyze: (input: IdeaInput) => Promise<boolean>;
+    analyze: (input: IdeaInput) => Promise<{ success: boolean; error?: string }>;
     /** Validation history from localStorage */
     history: ValidationHistoryItem[];
     /** Load a past result into the current view */
@@ -60,7 +60,7 @@ export function ValidationProvider({ children }: { children: React.ReactNode }) 
         }
     }, [userId]);
 
-    const analyze = useCallback(async (input: IdeaInput): Promise<boolean> => {
+    const analyze = useCallback(async (input: IdeaInput): Promise<{ success: boolean; error?: string }> => {
         setIsAnalyzing(true);
         setError(null);
         setCurrentStep("structuring");
@@ -69,18 +69,24 @@ export function ValidationProvider({ children }: { children: React.ReactNode }) 
                 setCurrentStep(step);
             });
             setResult(validationResult);
-            // Persist to history if user is logged in
+            // Persist to history if user is logged in.
+            // Wrapped in a separate try/catch so a DB error doesn't block the user
+            // from seeing their analysis results on the dashboard.
             if (userId) {
-                const saved = await saveValidation(validationResult, userId);
-                setCurrentId(saved.id);
-                setHistory(await getHistory(userId));
+                try {
+                    const saved = await saveValidation(validationResult, userId);
+                    setCurrentId(saved.id);
+                    setHistory(await getHistory(userId));
+                } catch (dbErr) {
+                    console.warn("Could not save result to history (non-fatal):", dbErr);
+                }
             }
-            return true;
+            return { success: true };
         } catch (err) {
             const message = err instanceof Error ? err.message : "Analysis failed. Please try again.";
             setError(message);
             console.error("Analysis error:", err);
-            return false;
+            return { success: false, error: message };
         } finally {
             setIsAnalyzing(false);
             setCurrentStep(null);

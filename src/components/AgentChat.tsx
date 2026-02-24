@@ -18,9 +18,9 @@ export function AgentChat({ agentType }: AgentChatProps) {
 
     const getAgentLabel = () => {
         switch (agentType) {
-            case "market": return "Agent A";
-            case "critic": return "Agent B";
-            case "financial": return "Agent C";
+            case "market": return "Market Intelligence Analyst";
+            case "critic": return "Risk Operations Critic";
+            case "financial": return "Principal Financial Strategy Associate";
         }
     };
 
@@ -50,8 +50,8 @@ export function AgentChat({ agentType }: AgentChatProps) {
                 onClick={() => setIsOpen(true)}
                 className="w-full mt-4 bg-background border-border text-muted-foreground hover:text-foreground hover:border-primary/50"
             >
-                <Sparkles className="w-4 h-4 mr-2" />
-                Question {getAgentLabel()}'s Analysis?
+                <Sparkles className="w-4 h-4 mr-2 text-primary" />
+                Consult Your Analyst
             </Button>
         );
     }
