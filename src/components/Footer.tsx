@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Zap } from "lucide-react";
+import { Compass, Code2 } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Footer = () => {
@@ -9,23 +9,39 @@ const Footer = () => {
       whileInView={{ opacity: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.6 }}
-      className="border-t border-border py-12"
+      className="border-t border-border py-10"
     >
-      <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2 group">
-          <motion.div
-            whileHover={{ rotate: 15 }}
-            className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center"
-          >
-            <Zap className="w-3 h-3 text-primary" />
-          </motion.div>
-          <span className="font-display font-semibold text-sm text-foreground">
-            Startup<span className="text-primary">Validator</span>
-          </span>
-        </Link>
-        <p className="text-muted-foreground text-sm">
-          AI-Powered Multi-Agent Startup Idea Validation System
-        </p>
+      <div className="container mx-auto px-6 lg:px-12">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+
+          {/* Brand */}
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+              style={{ background: "hsl(var(--accent))" }}
+            >
+              <Compass className="w-3.5 h-3.5 text-white" />
+            </div>
+            <span className="font-display font-black text-sm text-foreground tracking-tight">
+              Startup Compass
+            </span>
+          </Link>
+
+          {/* Center: tagline */}
+          <p className="text-muted-foreground text-xs text-center">
+            AI-Powered Multi-Agent Startup Validation System
+          </p>
+
+          {/* Developer credit */}
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Code2 className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--accent))" }} />
+            <span>
+              Developed by{" "}
+              <span className="font-semibold text-foreground">Gadwal Mohammad Muzammil</span>
+            </span>
+          </div>
+
+        </div>
       </div>
     </motion.footer>
   );
