@@ -194,7 +194,7 @@ const Dashboard = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.1 }}
-              className="lg:col-span-5 glass-card p-8 flex flex-col justify-center items-center relative overflow-hidden text-center rounded-3xl bg-gradient-to-b from-white to-secondary/30"
+              className="lg:col-span-5 glass-card p-8 flex flex-col justify-center items-center relative overflow-hidden text-center rounded-3xl bg-gradient-to-b from-card to-secondary/30"
             >
               <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-cyan-400 via-primary to-purple-500 opacity-50" />
 
@@ -208,7 +208,7 @@ const Dashboard = () => {
                 <div className="absolute inset-4 rounded-full border border-primary/10 animate-[spin_15s_linear_infinite_reverse]" />
 
                 {/* Central Score */}
-                <div className="relative z-10 flex flex-col items-center shadow-[0_0_60px_-15px_rgba(79,70,229,0.3)] bg-white w-32 h-32 rounded-full justify-center">
+                <div className="relative z-10 flex flex-col items-center shadow-[0_0_60px_-15px_rgba(79,70,229,0.3)] bg-card border border-border w-32 h-32 rounded-full justify-center">
                   <span className={`text-6xl font-display font-bold tracking-tight ${getScoreColor(scores.final_viability_score)}`}>
                     {scores.final_viability_score}
                   </span>
@@ -255,7 +255,7 @@ const Dashboard = () => {
                   className="flex flex-col gap-6 w-full"
                 >
                   {financialAnalysis.green_lights && financialAnalysis.green_lights.length > 0 && (
-                    <div className="glass-card p-6 border-l-4 border-l-success bg-[#f0fdf4] shadow-sm rounded-2xl w-full">
+                    <div className="glass-card p-6 border-l-4 border-l-success bg-success/10 shadow-sm rounded-2xl w-full">
                       <div className="flex items-center gap-2 mb-4 mt-1">
                         <CheckCircle2 className="w-6 h-6 text-success fill-success/20" />
                         <h3 className="font-display font-bold text-success text-base uppercase tracking-wider">Green Lights</h3>
@@ -272,7 +272,7 @@ const Dashboard = () => {
                   )}
 
                   {riskAnalysis.red_flags && riskAnalysis.red_flags.length > 0 && (
-                    <div className="glass-card p-6 border-l-4 border-l-danger bg-[#fef2f2] shadow-sm rounded-2xl w-full">
+                    <div className="glass-card p-6 border-l-4 border-l-danger bg-danger/10 shadow-sm rounded-2xl w-full">
                       <div className="flex items-center gap-2 mb-4 mt-1">
                         <AlertTriangle className="w-6 h-6 text-danger fill-danger/20" />
                         <h3 className="font-display font-bold text-danger text-base uppercase tracking-wider">Red Flags</h3>
@@ -404,7 +404,7 @@ const Dashboard = () => {
               {/* Agent A: Market Intelligence */}
               <Accordion.Item value="market" className="glass-card overflow-hidden data-[state=open]:ring-2 data-[state=open]:ring-primary/20 transition-shadow">
                 <Accordion.Header className="flex">
-                  <Accordion.Trigger className="w-full flex items-center justify-between p-5 text-left bg-white/50 hover:bg-secondary/30 transition-colors group">
+                  <Accordion.Trigger className="w-full flex items-center justify-between p-5 text-left bg-card/50 hover:bg-secondary/30 transition-colors group">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-sm group-data-[state=open]:bg-primary group-data-[state=open]:text-white transition-colors">
                         <TrendingUp className="w-6 h-6 text-primary group-data-[state=open]:text-white" />
@@ -432,7 +432,7 @@ const Dashboard = () => {
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {marketAnalysis.direct_competitors.map((c) => (
-                            <span key={c} className="px-3 py-1 rounded-full bg-white shadow-sm border border-border/50 text-foreground text-xs font-medium">
+                            <span key={c} className="px-3 py-1 rounded-full bg-secondary border border-border text-foreground text-xs font-medium">
                               {c}
                             </span>
                           ))}
@@ -444,7 +444,7 @@ const Dashboard = () => {
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {marketAnalysis.indirect_competitors.map((c) => (
-                            <span key={c} className="px-3 py-1 rounded-full bg-white shadow-sm border border-border/50 text-foreground text-xs font-medium">
+                            <span key={c} className="px-3 py-1 rounded-full bg-secondary border border-border text-foreground text-xs font-medium">
                               {c}
                             </span>
                           ))}
@@ -463,13 +463,13 @@ const Dashboard = () => {
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-3 pt-2">
-                        <div className="bg-white shadow-sm rounded-xl p-3 border border-border/50 text-center">
+                        <div className="bg-secondary rounded-xl p-3 border border-border/50 text-center">
                           <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">Saturation</p>
                           <p className="text-sm font-display font-medium text-foreground">
                             {marketAnalysis.market_saturation}
                           </p>
                         </div>
-                        <div className="bg-white shadow-sm rounded-xl p-3 border border-border/50 text-center">
+                        <div className="bg-secondary rounded-xl p-3 border border-border/50 text-center">
                           <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">Demand</p>
                           <p className="text-sm font-display font-medium text-foreground">
                             {marketAnalysis.demand_score}/10
@@ -531,7 +531,7 @@ const Dashboard = () => {
               {/* Agent B: Risk & Vulnerability */}
               <Accordion.Item value="risk" className="glass-card overflow-hidden data-[state=open]:ring-2 data-[state=open]:ring-danger/20 transition-shadow">
                 <Accordion.Header className="flex">
-                  <Accordion.Trigger className="w-full flex items-center justify-between p-5 text-left bg-white/50 hover:bg-secondary/30 transition-colors group">
+                  <Accordion.Trigger className="w-full flex items-center justify-between p-5 text-left bg-card/50 hover:bg-secondary/30 transition-colors group">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-2xl bg-danger/10 flex items-center justify-center border border-danger/20 shadow-sm group-data-[state=open]:bg-danger group-data-[state=open]:text-white transition-colors">
                         <Shield className="w-6 h-6 text-danger group-data-[state=open]:text-white" />
@@ -554,7 +554,7 @@ const Dashboard = () => {
                           Failure Risks
                         </p>
                         {riskAnalysis.failure_reasons.map((r, i) => (
-                          <div key={i} className="flex gap-3 mb-3 bg-[#fef2f2]/50 p-3 rounded-xl border border-danger/10">
+                          <div key={i} className="flex gap-3 mb-3 bg-danger/10 p-3 rounded-xl border border-danger/10">
                             <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
                             <p className="text-foreground text-sm font-medium leading-relaxed">{r}</p>
                           </div>
@@ -573,7 +573,7 @@ const Dashboard = () => {
                         ))}
                       </div>
 
-                      <div className="bg-white shadow-sm rounded-xl p-5 border border-border/50">
+                      <div className="bg-secondary rounded-xl p-5 border border-border/50">
                         <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-2">Weakness Analysis</p>
                         <p className="text-foreground text-sm leading-relaxed">
                           {riskAnalysis.weakness_analysis}
@@ -657,7 +657,7 @@ const Dashboard = () => {
               {/* Agent C: Financial Strategy */}
               <Accordion.Item value="financial" className="glass-card overflow-hidden data-[state=open]:ring-2 data-[state=open]:ring-accent/20 transition-shadow">
                 <Accordion.Header className="flex">
-                  <Accordion.Trigger className="w-full flex items-center justify-between p-5 text-left bg-white/50 hover:bg-secondary/30 transition-colors group">
+                  <Accordion.Trigger className="w-full flex items-center justify-between p-5 text-left bg-card/50 hover:bg-secondary/30 transition-colors group">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-2xl bg-accent/10 flex items-center justify-center border border-accent/20 shadow-sm group-data-[state=open]:bg-accent group-data-[state=open]:text-white transition-colors">
                         <Brain className="w-6 h-6 text-accent group-data-[state=open]:text-white" />
@@ -689,7 +689,7 @@ const Dashboard = () => {
                             value: `${financialAnalysis.financial_feasibility_score}/10`,
                           },
                         ].map((item) => (
-                          <div key={item.label} className="bg-white shadow-sm border border-border/50 rounded-xl p-4 text-center">
+                          <div key={item.label} className="bg-secondary border border-border/50 rounded-xl p-4 text-center">
                             <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">{item.label}</p>
                             <p className="text-sm font-display font-bold text-foreground">{item.value}</p>
                           </div>
@@ -719,7 +719,7 @@ const Dashboard = () => {
                           </p>
                           <ul className="space-y-2">
                             {financialAnalysis.key_strengths.map((s, i) => (
-                              <li key={i} className="text-sm text-foreground flex gap-3 items-start bg-[#f0fdf4]/50 border border-success/10 p-3 rounded-lg">
+                              <li key={i} className="text-sm text-foreground flex gap-3 items-start bg-success/10 border border-success/10 p-3 rounded-lg">
                                 <span className="text-success mt-0.5">•</span> <span className="font-medium">{s}</span>
                               </li>
                             ))}
