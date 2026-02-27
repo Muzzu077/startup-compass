@@ -1,436 +1,517 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, Brain, Shield, TrendingUp, CheckCircle2, Zap, Globe, Star, ChevronRight } from "lucide-react";
+import { motion } from "framer-motion";
+import {
+  ArrowUpRight, TrendingUp, Shield, Brain,
+  CheckCircle2, Zap, BarChart3, Target
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 
+// ── Stagger container ────────────────────────────────────────
+const stagger = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.1, delayChildren: 0.15 } },
+};
+const fadeUp = {
+  hidden: { opacity: 0, y: 28 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
+};
+const fadeIn = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: 0.7, ease: "easeOut" } },
+};
+
 const HeroSection = () => {
   const { isAuthenticated } = useAuth();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, -120]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const ref = useRef<HTMLElement>(null);
 
-  const stats = [
-    { value: "1,200+", label: "Startups Validated" },
-    { value: "94%", label: "Prediction Accuracy" },
-    { value: "3 AI", label: "Expert Agents" },
-    { value: "< 30s", label: "Analysis Time" },
-  ];
-
-  const agents = [
-    {
-      icon: TrendingUp,
-      name: "Market Intelligence",
-      role: "Lead Market Analyst",
-      description: "Competitor deep-dives, demand scoring, market sizing, and differentiation gaps.",
-      accent: "from-blue-500 to-indigo-600",
-      bg: "bg-blue-50",
-      border: "border-blue-200",
-      score: "8.2",
-    },
-    {
-      icon: Shield,
-      name: "Risk & Vulnerability",
-      role: "Senior Risk Advisor",
-      description: "Failure mode analysis, defensibility scoring, execution risk assessment.",
-      accent: "from-rose-500 to-red-600",
-      bg: "bg-rose-50",
-      border: "border-rose-200",
-      score: "6.7",
-    },
-    {
-      icon: Brain,
-      name: "Financial Strategy",
-      role: "Chief Financial Analyst",
-      description: "Revenue modelling, unit economics, ROI potential and capital efficiency.",
-      accent: "from-amber-500 to-orange-500",
-      bg: "bg-amber-50",
-      border: "border-amber-200",
-      score: "7.5",
-    },
+  const capabilities = [
+    { icon: TrendingUp, label: "Market Intelligence", value: "8.4 / 10" },
+    { icon: Shield, label: "Risk Vulnerability", value: "Low-Med" },
+    { icon: Brain, label: "Financial Feasibility", value: "Positive" },
+    { icon: Target, label: "Investor Score", value: "7.9 / 10" },
   ];
 
   return (
     <>
-      {/* ── HERO ─────────────────────────────────────────────── */}
+      {/* ═══════════════════════════════════════════════════
+          HERO
+      ═══════════════════════════════════════════════════ */}
       <section
-        ref={containerRef}
+        ref={ref}
         className="relative min-h-screen flex items-center overflow-hidden pt-20"
-        style={{ background: "linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 40%, #f8f0ff 100%)" }}
       >
-        {/* Subtle dot grid */}
+        {/* Background grid */}
+        <div className="absolute inset-0 bg-grid opacity-60 pointer-events-none" />
+
+        {/* Radial warm glow — top-right */}
         <div
-          className="absolute inset-0 opacity-40"
+          className="absolute top-0 right-0 w-[55vw] h-[55vw] rounded-full pointer-events-none"
           style={{
-            backgroundImage: "radial-gradient(circle, #c7d2fe 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
+            background: "radial-gradient(circle, hsl(var(--accent) / 0.07) 0%, transparent 70%)",
+          }}
+        />
+        {/* Radial cool glow — bottom-left */}
+        <div
+          className="absolute bottom-0 left-0 w-[40vw] h-[40vw] rounded-full pointer-events-none"
+          style={{
+            background: "radial-gradient(circle, hsl(var(--primary) / 0.05) 0%, transparent 70%)",
           }}
         />
 
-        {/* Large decorative blur blobs */}
-        <motion.div
-          animate={{ scale: [1, 1.15, 1], rotate: [0, 8, 0] }}
-          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full opacity-30"
-          style={{ background: "radial-gradient(circle, #a5b4fc 0%, transparent 70%)" }}
-        />
-        <motion.div
-          animate={{ scale: [1, 1.2, 1], rotate: [0, -10, 0] }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 3 }}
-          className="absolute bottom-0 right-0 w-[600px] h-[600px] rounded-full opacity-20"
-          style={{ background: "radial-gradient(circle, #c084fc 0%, transparent 70%)" }}
-        />
+        <div className="container mx-auto px-6 lg:px-12 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-16 xl:gap-24 items-center min-h-[calc(100vh-80px)]">
 
-        <div className="container mx-auto px-6 lg:px-10 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center min-h-[calc(100vh-80px)]">
-
-            {/* ── Left Column ── */}
-            <motion.div style={{ y, opacity }} className="flex flex-col justify-center">
-
-              {/* Badge */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-indigo-100 shadow-sm text-indigo-700 text-sm font-semibold mb-8 w-fit"
-              >
-                <motion.span
-                  animate={{ scale: [1, 1.5, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="w-2 h-2 rounded-full bg-indigo-500 shrink-0"
-                />
-                AI-Powered Multi-Agent Analysis
+            {/* ── LEFT: Editorial hero copy ── */}
+            <motion.div
+              variants={stagger}
+              initial="hidden"
+              animate="show"
+              className="flex flex-col justify-center max-w-3xl"
+            >
+              {/* Overline pill */}
+              <motion.div variants={fadeUp} className="mb-8">
+                <span className="editorial-label inline-flex items-center gap-2">
+                  <span
+                    className="w-5 h-px"
+                    style={{ background: "hsl(var(--accent))" }}
+                  />
+                  Multi-Agent AI Analysis
+                </span>
               </motion.div>
 
               {/* Headline */}
               <motion.h1
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.1 }}
-                className="text-5xl lg:text-7xl font-display font-black text-gray-900 leading-[1.05] tracking-tight mb-6"
+                variants={fadeUp}
+                className="font-display text-[clamp(2.8rem,6vw,5.5rem)] font-black leading-[1.0] tracking-tight text-foreground mb-6"
               >
-                Turn Your Idea
-                <br />
-                Into a{" "}
-                <span
-                  className="bg-clip-text text-transparent"
-                  style={{ backgroundImage: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%)" }}
+                Know If Your<br />
+                Startup Will<br />
+                <em
+                  className="not-italic"
+                  style={{ color: "hsl(var(--accent))" }}
                 >
-                  Viability Score
-                </span>
+                  Succeed
+                </em>{" "}
+                or Fail.
               </motion.h1>
 
               {/* Subheadline */}
               <motion.p
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.2 }}
-                className="text-lg lg:text-xl text-gray-500 leading-relaxed max-w-lg mb-10"
+                variants={fadeUp}
+                className="text-muted-foreground text-lg leading-relaxed max-w-xl mb-10"
               >
-                Three specialized AI agents — Market Analyst, Risk Critic, and Financial Expert —
-                independently dissect your startup idea and deliver an investor-grade report in seconds.
+                Three elite AI agents — Market Analyst, Risk Critic, Financial Strategist —
+                deliver an investor-grade viability report in under 30 seconds.
+                No guesswork. No spreadsheets.
               </motion.p>
 
-              {/* CTA Buttons */}
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.3 }}
-                className="flex flex-col sm:flex-row gap-4 mb-14"
-              >
+              {/* CTAs */}
+              <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4 mb-12">
                 <Link to="/validate">
                   <motion.button
-                    whileHover={{ scale: 1.04, y: -3 }}
+                    whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
-                    className="group flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-white text-lg shadow-xl shadow-indigo-200"
-                    style={{ background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)" }}
+                    className="group flex items-center gap-2.5 px-7 py-3.5 rounded-full font-semibold text-sm transition-all"
+                    style={{
+                      background: "hsl(var(--accent))",
+                      color: "white",
+                      boxShadow: "0 4px 20px -4px hsl(var(--accent) / 0.5)",
+                    }}
                   >
-                    <Zap className="w-5 h-5" />
-                    Validate My Idea Free
-                    <motion.span
-                      animate={{ x: [0, 4, 0] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
-                    >
-                      <ArrowRight className="w-5 h-5" />
-                    </motion.span>
+                    <Zap className="w-4 h-4" />
+                    Validate Free
+                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </motion.button>
                 </Link>
-                <Link to={isAuthenticated ? "/validate" : "/login"}>
+                <Link to={isAuthenticated ? "/dashboard" : "/login"}>
                   <motion.button
-                    whileHover={{ scale: 1.03, y: -2 }}
+                    whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.97 }}
-                    className="flex items-center gap-2 px-8 py-4 rounded-2xl font-semibold text-gray-700 text-lg bg-white border border-gray-200 shadow-sm hover:border-indigo-200 hover:text-indigo-700 transition-colors"
+                    className="flex items-center gap-2 px-7 py-3.5 rounded-full font-semibold text-sm border border-border text-foreground hover:bg-secondary transition-all"
                   >
-                    {isAuthenticated ? "Go to Dashboard" : "Sign In"}
-                    <ChevronRight className="w-4 h-4" />
+                    {isAuthenticated ? "Open Dashboard" : "Sign In"}
                   </motion.button>
                 </Link>
               </motion.div>
 
-              {/* Trust Signals */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6, duration: 0.8 }}
-                className="flex flex-wrap items-center gap-6"
-              >
+              {/* Trust row */}
+              <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-6">
                 {[
-                  "No credit card required",
-                  "Results in 30 seconds",
+                  "No credit card",
+                  "Results in 30s",
                   "Investor-grade output",
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-2 text-sm text-gray-500">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-2 editorial-label">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--success))" }} />
                     {item}
                   </div>
                 ))}
               </motion.div>
             </motion.div>
 
-            {/* ── Right Column — Dashboard Mockup ── */}
+            {/* ── RIGHT: Score card mockup ── */}
             <motion.div
-              initial={{ opacity: 0, x: 60, scale: 0.95 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              transition={{ duration: 0.9, delay: 0.3, ease: "easeOut" }}
-              className="relative hidden lg:flex items-center justify-center"
+              variants={fadeIn}
+              initial="hidden"
+              animate="show"
+              className="hidden lg:block"
             >
-              {/* Floating decorative ring */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-                className="absolute w-[480px] h-[480px] rounded-full border border-dashed border-indigo-200 opacity-60"
-              />
-
-              {/* Main card */}
               <motion.div
                 animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                className="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl shadow-indigo-100 border border-gray-100 overflow-hidden"
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                className="relative"
               >
-                {/* Card top gradient bar */}
-                <div className="h-1.5 w-full" style={{ background: "linear-gradient(90deg, #4f46e5, #7c3aed, #06b6d4)" }} />
+                {/* Main card */}
+                <div
+                  className="rounded-2xl border border-border p-7 relative overflow-hidden"
+                  style={{ background: "hsl(var(--card))" }}
+                >
+                  {/* Top copper line */}
+                  <div
+                    className="absolute top-0 left-0 right-0 h-0.5"
+                    style={{ background: "linear-gradient(90deg, hsl(var(--accent)), hsl(var(--primary)))" }}
+                  />
 
-                <div className="p-8">
-                  {/* Score header */}
-                  <div className="text-center mb-8">
-                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-gray-400">
-                      Investor Readiness Index
-                    </span>
-                    {/* Gauge ring */}
-                    <div className="relative w-36 h-36 mx-auto mt-6 mb-4 flex items-center justify-center">
-                      <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                        className="absolute inset-0 rounded-full border-[3px] border-dashed border-indigo-100"
-                      />
-                      <div className="w-24 h-24 rounded-full bg-indigo-50 flex flex-col items-center justify-center shadow-inner">
-                        <motion.span
-                          initial={{ opacity: 0, scale: 0.5 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: 0.8, duration: 0.5 }}
-                          className="text-4xl font-display font-black text-indigo-600"
-                        >
-                          7.8
-                        </motion.span>
-                        <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">out of 10</span>
-                      </div>
+                  <p className="editorial-label mb-5">Investor Readiness Index</p>
+
+                  {/* Score clock face */}
+                  <div className="flex items-end gap-3 mb-8">
+                    <div>
+                      <motion.span
+                        initial={{ opacity: 0, scale: 0.6 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.5, duration: 0.5, ease: "backOut" }}
+                        className="font-display text-7xl font-black leading-none text-foreground"
+                      >
+                        7.8
+                      </motion.span>
                     </div>
-                    <motion.span
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: 1 }}
-                      className="inline-block px-5 py-1.5 rounded-full text-xs font-black uppercase tracking-widest bg-emerald-50 text-emerald-600 border border-emerald-200"
-                    >
-                      Strong Potential
-                    </motion.span>
+                    <div className="pb-2">
+                      <p className="text-xs text-muted-foreground mb-1">out of 10</p>
+                      <span
+                        className="inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider"
+                        style={{
+                          background: "hsl(142 71% 45% / 0.12)",
+                          color: "hsl(var(--success))",
+                          border: "1px solid hsl(142 71% 45% / 0.25)"
+                        }}
+                      >
+                        Strong Potential
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Agent results */}
-                  <div className="space-y-3">
+                  {/* Metric bars */}
+                  <div className="space-y-4 mb-6">
                     {[
-                      { label: "Market Score", value: 8.2, color: "#4f46e5" },
-                      { label: "Financial", value: 7.5, color: "#f59e0b" },
-                      { label: "Risk Level", value: 4.2, color: "#ef4444" },
-                    ].map((item, i) => (
-                      <div key={i} className="flex items-center gap-3">
-                        <span className="text-xs text-gray-500 w-24 shrink-0">{item.label}</span>
-                        <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                      { label: "Market Score", value: 84, color: "hsl(var(--accent))" },
+                      { label: "Financial Fit", value: 75, color: "hsl(var(--primary))" },
+                      { label: "Risk Index", value: 42, color: "hsl(var(--destructive))" },
+                    ].map((m, i) => (
+                      <div key={i}>
+                        <div className="flex justify-between mb-1.5">
+                          <span className="text-xs text-muted-foreground font-medium">{m.label}</span>
+                          <span className="text-xs font-bold text-foreground">{m.value}%</span>
+                        </div>
+                        <div className="h-1 bg-secondary rounded-full overflow-hidden">
                           <motion.div
                             initial={{ width: 0 }}
-                            animate={{ width: `${item.value * 10}%` }}
-                            transition={{ delay: 1.2 + i * 0.2, duration: 0.8, ease: "easeOut" }}
+                            animate={{ width: `${m.value}%` }}
+                            transition={{ delay: 0.6 + i * 0.15, duration: 0.9, ease: "easeOut" }}
                             className="h-full rounded-full"
-                            style={{ backgroundColor: item.color }}
+                            style={{ background: m.color }}
                           />
                         </div>
-                        <span className="text-xs font-bold text-gray-700 w-6 text-right">{item.value}</span>
                       </div>
                     ))}
                   </div>
 
-                  {/* Footer */}
-                  <div className="mt-6 pt-6 border-t border-gray-100 flex items-center justify-between text-xs text-gray-400">
-                    <span className="flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <div className="border-t border-border pt-4 flex justify-between items-center">
+                    <span className="editorial-label flex items-center gap-1.5">
+                      <span
+                        className="w-1.5 h-1.5 rounded-full"
+                        style={{ background: "hsl(var(--success))", boxShadow: "0 0 4px hsl(var(--success))" }}
+                      />
                       3 agents active
                     </span>
-                    <span>Generated in 28s</span>
+                    <span className="text-xs text-muted-foreground">28s analysis</span>
                   </div>
                 </div>
-              </motion.div>
 
-              {/* Floating mini badges */}
-              <motion.div
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.1 }}
-                className="absolute -top-4 -right-4 bg-white rounded-2xl shadow-lg border border-gray-100 p-3 flex items-center gap-2"
-              >
-                <div className="w-8 h-8 rounded-xl bg-green-50 flex items-center justify-center">
-                  <TrendingUp className="w-4 h-4 text-green-600" />
-                </div>
-                <div>
-                  <p className="text-[10px] text-gray-400 font-medium">Market Demand</p>
-                  <p className="text-xs font-black text-gray-800">High</p>
-                </div>
-              </motion.div>
+                {/* Floating badges */}
+                <motion.div
+                  initial={{ opacity: 0, x: 20, y: -10 }}
+                  animate={{ opacity: 1, x: 0, y: 0 }}
+                  transition={{ delay: 0.9 }}
+                  className="absolute -top-5 -right-5 rounded-xl border border-border p-3 flex items-center gap-2.5 shadow-lg"
+                  style={{ background: "hsl(var(--card))" }}
+                >
+                  <TrendingUp className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--accent))" }} />
+                  <div>
+                    <p className="editorial-label leading-none mb-0.5">Market Demand</p>
+                    <p className="text-xs font-bold text-foreground">High</p>
+                  </div>
+                </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.3 }}
-                className="absolute -bottom-4 -left-4 bg-white rounded-2xl shadow-lg border border-gray-100 p-3 flex items-center gap-2"
-              >
-                <div className="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center">
-                  <Star className="w-4 h-4 text-amber-500" />
-                </div>
-                <div>
-                  <p className="text-[10px] text-gray-400 font-medium">Investor Score</p>
-                  <p className="text-xs font-black text-gray-800">7.8 / 10</p>
-                </div>
+                <motion.div
+                  initial={{ opacity: 0, x: -20, y: 10 }}
+                  animate={{ opacity: 1, x: 0, y: 0 }}
+                  transition={{ delay: 1.1 }}
+                  className="absolute -bottom-5 -left-5 rounded-xl border border-border p-3 flex items-center gap-2.5 shadow-lg"
+                  style={{ background: "hsl(var(--card))" }}
+                >
+                  <BarChart3 className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--primary))" }} />
+                  <div>
+                    <p className="editorial-label leading-none mb-0.5">Report Ready</p>
+                    <p className="text-xs font-bold text-foreground">Download PDF</p>
+                  </div>
+                </motion.div>
               </motion.div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* ── STATS BAR ─────────────────────────────────────────── */}
-      <section className="py-10 border-y border-gray-100" style={{ background: "#fafbff" }}>
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, i) => (
+      {/* ═══════════════════════════════════════════════════
+          STATS BAR
+      ═══════════════════════════════════════════════════ */}
+      <section className="border-y border-border">
+        <div className="container mx-auto px-6 lg:px-12 py-10">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 md:divide-x divide-border">
+            {[
+              { n: "1,200+", label: "Startups Validated" },
+              { n: "94%", label: "Prediction Accuracy" },
+              { n: "3", label: "Elite AI Agents" },
+              { n: "< 30s", label: "Analysis Time" },
+            ].map((s, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.1, duration: 0.5 }}
-                className="text-center"
+                transition={{ delay: i * 0.08, duration: 0.5 }}
+                className="text-center md:px-8"
               >
-                <p className="text-4xl font-display font-black text-gray-900 mb-1">{stat.value}</p>
-                <p className="text-sm text-gray-500 font-medium">{stat.label}</p>
+                <p className="font-display text-4xl font-black text-foreground mb-1">{s.n}</p>
+                <p className="editorial-label">{s.label}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── AGENT CARDS ───────────────────────────────────────── */}
-      <section className="py-28 relative overflow-hidden" style={{ background: "linear-gradient(180deg, #fafbff 0%, #f8f9ff 100%)" }}>
-        <div className="container mx-auto px-6">
+      {/* ═══════════════════════════════════════════════════
+          AGENT CAPABILITIES
+      ═══════════════════════════════════════════════════ */}
+      <section className="py-32 bg-secondary/40">
+        <div className="container mx-auto px-6 lg:px-12">
+
+          {/* Section header */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-20"
+            className="max-w-xl mb-20"
           >
-            <span className="text-sm font-bold uppercase tracking-[0.2em] text-indigo-500 mb-4 block">The Intelligence Layer</span>
-            <h2 className="text-5xl font-display font-black text-gray-900 mb-5">
-              Three Elite AI Agents
+            <span className="editorial-label block mb-4">The Intelligence Layer</span>
+            <h2 className="font-display text-4xl md:text-5xl font-black text-foreground leading-tight">
+              Three Agents.<br />
+              One Verdict.
             </h2>
-            <p className="text-lg text-gray-500 max-w-xl mx-auto">
-              Each agent brings deep specialist expertise. Together they cover every angle of your startup's viability.
-            </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {agents.map((agent, i) => (
+          {/* Agent cards — asymmetric layout */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                icon: TrendingUp,
+                letter: "A",
+                name: "Market Intelligence",
+                role: "Market Research Agent",
+                bullets: [
+                  "Competitor & saturation analysis",
+                  "Demand scoring & market sizing",
+                  "Differentiation gap identification",
+                  "Partnership & growth opportunities",
+                ],
+                highlight: true,
+              },
+              {
+                icon: Shield,
+                letter: "B",
+                name: "Risk & Vulnerability",
+                role: "Critical Risk Advisor",
+                bullets: [
+                  "Failure mode detection",
+                  "Execution & timing risks",
+                  "Defensibility score",
+                  "Pivot strategy candidates",
+                ],
+                highlight: false,
+              },
+              {
+                icon: Brain,
+                letter: "C",
+                name: "Financial Strategy",
+                role: "Financial Analyst",
+                bullets: [
+                  "Revenue model evaluation",
+                  "Unit economics & burn rate",
+                  "Funding requirement estimate",
+                  "ROI & payback projections",
+                ],
+                highlight: false,
+              },
+            ].map((agent, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 32 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.15, duration: 0.6 }}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className="bg-white rounded-3xl p-8 border border-gray-100 shadow-lg shadow-gray-100 relative overflow-hidden group cursor-default"
+                transition={{ delay: i * 0.12, duration: 0.55 }}
+                whileHover={{ y: -5 }}
+                className={`relative rounded-2xl border p-8 transition-all duration-300 ${agent.highlight
+                  ? "border-accent/30 bg-card shadow-lg"
+                  : "border-border bg-card hover:border-accent/20"
+                  }`}
+                style={agent.highlight ? {
+                  boxShadow: "0 8px 40px -12px hsl(var(--accent) / 0.2)"
+                } : {}}
               >
-                {/* Top gradient line */}
-                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${agent.accent}`} />
-
-                {/* Icon */}
-                <div className={`w-14 h-14 rounded-2xl ${agent.bg} border ${agent.border} flex items-center justify-center mb-6`}>
-                  <agent.icon className="w-7 h-7 text-gray-700" />
+                {agent.highlight && (
+                  <div
+                    className="absolute top-0 left-0 right-0 h-0.5 rounded-t-2xl"
+                    style={{ background: "hsl(var(--accent))" }}
+                  />
+                )}
+                <div className="flex items-start justify-between mb-6">
+                  <div
+                    className="w-12 h-12 rounded-xl flex items-center justify-center font-display font-black text-lg"
+                    style={{
+                      background: agent.highlight
+                        ? "hsl(var(--accent) / 0.12)"
+                        : "hsl(var(--secondary))",
+                      color: agent.highlight ? "hsl(var(--accent))" : "hsl(var(--muted-foreground))"
+                    }}
+                  >
+                    {agent.letter}
+                  </div>
+                  <agent.icon
+                    className="w-5 h-5"
+                    style={{ color: "hsl(var(--muted-foreground))" }}
+                  />
                 </div>
-
-                {/* Text */}
-                <h3 className="font-display font-black text-gray-900 text-xl mb-1">{agent.name}</h3>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">{agent.role}</p>
-                <p className="text-gray-500 text-sm leading-relaxed mb-6">{agent.description}</p>
-
-                {/* Sample score */}
-                <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                  <span className="text-xs text-gray-400">Sample Score</span>
-                  <span className="text-lg font-black text-gray-800">{agent.score}<span className="text-xs text-gray-400 font-medium"> /10</span></span>
-                </div>
+                <h3 className="font-display font-black text-xl text-foreground mb-1">
+                  {agent.name}
+                </h3>
+                <p className="editorial-label mb-6">{agent.role}</p>
+                <ul className="space-y-2.5">
+                  {agent.bullets.map((b, j) => (
+                    <li key={j} className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                      <span
+                        className="mt-1.5 w-1 h-1 rounded-full shrink-0"
+                        style={{ background: "hsl(var(--accent))" }}
+                      />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── FINAL CTA ─────────────────────────────────────────── */}
-      <section className="py-28 relative overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{ background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #06b6d4 100%)" }}
-        />
-        {/* Decorative dots */}
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
-
-        <div className="container mx-auto px-6 relative z-10 text-center">
+      {/* ═══════════════════════════════════════════════════
+          HOW IT WORKS — horizontal numbered steps
+      ═══════════════════════════════════════════════════ */}
+      <section className="py-32">
+        <div className="container mx-auto px-6 lg:px-12">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
+            className="max-w-xl mb-20"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur text-white/80 text-sm font-semibold mb-8 border border-white/20">
-              <Globe className="w-4 h-4" />
-              Free for all founders
-            </div>
-            <h2 className="text-5xl md:text-6xl font-display font-black text-white mb-6 leading-tight">
-              Your Next Big Idea
-              <br />Deserves an Answer
+            <span className="editorial-label block mb-4">Process</span>
+            <h2 className="font-display text-4xl md:text-5xl font-black text-foreground leading-tight">
+              Four Steps to<br />
+              Clarity.
             </h2>
-            <p className="text-lg text-indigo-100 max-w-xl mx-auto mb-12">
-              Stop guessing. Stop wasting months building the wrong thing. Get institutional-grade analysis in under 30 seconds.
+          </motion.div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+            {[
+              { n: "01", title: "Describe", body: "Tell us your startup idea, target market, and pricing model." },
+              { n: "02", title: "AI Agents Run", body: "Three specialists independently analyze every angle simultaneously." },
+              { n: "03", title: "Score Arrives", body: "Receive a quantified 0–10 viability score with investor classification." },
+              { n: "04", title: "Download", body: "Export a polished PDF briefing with insights, risks, and next actions." },
+            ].map((step, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1, duration: 0.5 }}
+                className="relative"
+              >
+                <div
+                  className="font-display text-6xl font-black mb-4 leading-none select-none"
+                  style={{ color: "hsl(var(--accent) / 0.18)" }}
+                >
+                  {step.n}
+                </div>
+                <h3 className="font-display text-xl font-black text-foreground mb-3">{step.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{step.body}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════
+          CTA STRIP
+      ═══════════════════════════════════════════════════ */}
+      <section
+        className="py-28 border-t border-border relative overflow-hidden"
+      >
+        {/* Subtle texture from bg-grid */}
+        <div className="absolute inset-0 bg-grid opacity-40 pointer-events-none" />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: "radial-gradient(ellipse at 50% 100%, hsl(var(--accent) / 0.05) 0%, transparent 70%)" }}
+        />
+
+        <div className="container mx-auto px-6 lg:px-12 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-2xl mx-auto text-center"
+          >
+            <span className="editorial-label block mb-5">Ready?</span>
+            <h2 className="font-display text-5xl md:text-6xl font-black text-foreground leading-tight mb-6">
+              Stop Guessing.<br />
+              Start Knowing.
+            </h2>
+            <p className="text-muted-foreground text-lg mb-10 max-w-lg mx-auto">
+              Free. Investor-grade. Under 30 seconds.
+              The clearest signal you'll find before you build.
             </p>
             <Link to="/validate">
               <motion.button
-                whileHover={{ scale: 1.06, y: -4 }}
+                whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.97 }}
-                className="inline-flex items-center gap-3 px-10 py-5 rounded-2xl bg-white font-black text-indigo-700 text-xl shadow-2xl shadow-indigo-900/30"
+                className="inline-flex items-center gap-3 px-8 py-4 rounded-full font-bold text-white text-base transition-all"
+                style={{
+                  background: "hsl(var(--accent))",
+                  boxShadow: "0 8px 30px -6px hsl(var(--accent) / 0.6)"
+                }}
               >
-                <Zap className="w-6 h-6" />
-                Start Free Analysis
-                <ArrowRight className="w-5 h-5" />
+                <Zap className="w-5 h-5" />
+                Validate Your Idea — It's Free
+                <ArrowUpRight className="w-5 h-5" />
               </motion.button>
             </Link>
           </motion.div>
