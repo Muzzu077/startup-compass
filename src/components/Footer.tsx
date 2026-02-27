@@ -12,10 +12,10 @@ const Footer = () => {
       className="border-t border-border py-10"
     >
       <div className="container mx-auto px-6 lg:px-12">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-4">
 
-          {/* Brand */}
-          <Link to="/" className="flex items-center gap-2.5 group">
+          {/* Left: Brand */}
+          <Link to="/" className="flex items-center gap-2.5 group justify-center md:justify-start">
             <div
               className="w-7 h-7 rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
               style={{ background: "hsl(var(--accent))" }}
@@ -27,13 +27,13 @@ const Footer = () => {
             </span>
           </Link>
 
-          {/* Center: tagline */}
+          {/* Center: tagline — always truly centered */}
           <p className="text-muted-foreground text-xs text-center">
             AI-Powered Multi-Agent Startup Validation System
           </p>
 
-          {/* Developer credit */}
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          {/* Right: Developer credit */}
+          <div className="flex items-center gap-2 text-xs text-muted-foreground justify-center md:justify-end">
             <Code2 className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--accent))" }} />
             <span>
               Developed by{" "}
