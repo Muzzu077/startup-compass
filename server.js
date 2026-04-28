@@ -23,11 +23,13 @@ console.log(`  API Key: ${process.env.TRUSTFLOW_API_KEY ? process.env.TRUSTFLOW_
 // Initialize TrustFlow Client
 const tp = new TrustFlow({
   apiKey: process.env.TRUSTFLOW_API_KEY,
+  endpoint: process.env.TRUSTFLOW_ENDPOINT,
 });
 
 // Apply TrustFlow Middleware — auto-captures every HTTP request
 app.use(trustFlowMiddleware({
   apiKey: process.env.TRUSTFLOW_API_KEY,
+  endpoint: process.env.TRUSTFLOW_ENDPOINT,
 }));
 
 // Serve static files from the Vite build output (dist/)
