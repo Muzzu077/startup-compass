@@ -10,27 +10,24 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Import ThreatPulse SDK as documented
-import { ThreatPulse } from 'threatpulse-sdk';
-import { threatPulseMiddleware } from 'threatpulse-sdk/express';
+// Import TrustFlow SDK as documented
+import { TrustFlow } from 'trustflow-sdk';
+import { trustFlowMiddleware } from 'trustflow-sdk/express';
 
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-console.log('Initializing ThreatPulse...');
-console.log(`  API Key: ${process.env.THREATPULSE_API_KEY ? process.env.THREATPULSE_API_KEY.substring(0, 16) + '...' : 'NOT SET'}`);
-console.log(`  Endpoint: ${process.env.THREATPULSE_ENDPOINT || 'http://localhost:8000 (default)'}`);
+console.log('Initializing TrustFlow...');
+console.log(`  API Key: ${process.env.TRUSTFLOW_API_KEY ? process.env.TRUSTFLOW_API_KEY.substring(0, 16) + '...' : 'NOT SET'}`);
 
-// Initialize ThreatPulse Client
-const tp = new ThreatPulse({
-  apiKey: process.env.THREATPULSE_API_KEY,
-  endpoint: process.env.THREATPULSE_ENDPOINT || 'http://localhost:8000',
+// Initialize TrustFlow Client
+const tp = new TrustFlow({
+  apiKey: process.env.TRUSTFLOW_API_KEY,
 });
 
-// Apply ThreatPulse Middleware — auto-captures every HTTP request
-app.use(threatPulseMiddleware({
-  apiKey: process.env.THREATPULSE_API_KEY,
-  endpoint: process.env.THREATPULSE_ENDPOINT || 'http://localhost:8000',
+// Apply TrustFlow Middleware — auto-captures every HTTP request
+app.use(trustFlowMiddleware({
+  apiKey: process.env.TRUSTFLOW_API_KEY,
 }));
 
 // Serve static files from the Vite build output (dist/)
