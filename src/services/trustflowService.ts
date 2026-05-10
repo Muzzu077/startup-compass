@@ -51,9 +51,12 @@ class TrustFlowClient {
   private endpoint: string;
   private sessionId: string;
 
-  constructor(apiKey: string, endpoint: string) {
-    this.apiKey = apiKey;
-    this.endpoint = endpoint.replace(/\/$/, ""); // strip trailing slash
+  constructor(apiKey?: string, endpoint?: string) {
+    this.apiKey = apiKey || "";
+    // Default to a safe string to prevent .replace() crashes if env is missing
+    const safeEndpoint = endpoint || "http://localhost";
+    this.endpoint = safeEndpoint.replace(/\/$/, ""); 
+    
     // Generate a lightweight session ID
     this.sessionId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
   }
