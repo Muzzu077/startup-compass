@@ -7,6 +7,7 @@ import {
 } from "@/services/openRouterService";
 import { saveValidation, getHistory, updateValidation } from "@/services/historyService";
 import { useAuth } from "@/context/AuthContext";
+import { trackAnalysisStarted, trackAnalysisCompleted, trackAnalysisFailed } from "@/services/trustflowService";
 
 interface ValidationContextValue {
     /** Current validation result (null if none run yet) */
@@ -64,14 +65,24 @@ export function ValidationProvider({ children }: { children: React.ReactNode }) 
         setIsAnalyzing(true);
         setError(null);
         setCurrentStep("structuring");
+
+        // TrustFlow: track analysis start
+        trackAnalysisStarted(userId, input.industry, input.scenarioToggle);
+
         try {
             const validationResult = await runFullAnalysis(input, (step) => {
                 setCurrentStep(step);
             });
             setResult(validationResult);
+
+            // TrustFlow: track successful completion
+            trackAnalysisCompleted(
+                userId,
+                validationResult.scores.final_viability_score,
+                validationResult.scores.classification
+            );
+
             // Persist to history if user is logged in.
-            // Wrapped in a separate try/catch so a DB error doesn't block the user
-            // from seeing their analysis results on the dashboard.
             if (userId) {
                 try {
                     const saved = await saveValidation(validationResult, userId);
@@ -86,6 +97,10 @@ export function ValidationProvider({ children }: { children: React.ReactNode }) 
             const message = err instanceof Error ? err.message : "Analysis failed. Please try again.";
             setError(message);
             console.error("Analysis error:", err);
+
+            // TrustFlow: track failure
+            trackAnalysisFailed(userId, message);
+
             return { success: false, error: message };
         } finally {
             setIsAnalyzing(false);

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { User, AuthState } from "@/types/auth";
 import { supabase } from "@/lib/supabase";
+import { trackLogin, trackSignup } from "@/services/trustflowService";
 
 interface AuthContextType extends AuthState {
     login: (email: string, password: string) => Promise<void>;
@@ -61,22 +62,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, []);
 
     const login = async (email: string, password: string) => {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        // TrustFlow: track login event (fire-and-forget)
+        if (data.user) trackLogin(data.user.id);
     };
 
     const register = async (name: string, email: string, password: string) => {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
             email,
             password,
             options: {
-                data: {
-                    name,
-                },
+                data: { name },
                 emailRedirectTo: `${window.location.origin}/dashboard`
             },
         });
         if (error) throw error;
+        // TrustFlow: track signup event (fire-and-forget)
+        if (data.user) trackSignup(data.user.id);
     };
 
     const logout = async () => {

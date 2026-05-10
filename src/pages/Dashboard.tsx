@@ -36,10 +36,12 @@ import { Link, useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useValidation } from "@/context/ValidationContext";
+import { useAuth } from "@/context/AuthContext";
 import ReportTemplate from "@/components/ReportTemplate";
 import { AgentChat } from "@/components/AgentChat";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import { trackReportDownload } from "@/services/trustflowService";
 
 const getScoreColor = (score: number) => {
   if (score >= 7) return "text-success";
@@ -57,6 +59,7 @@ const getClassBadge = (classification: string) => {
 
 const Dashboard = () => {
   const { result } = useValidation();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const reportRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -118,6 +121,8 @@ const Dashboard = () => {
       }
 
       pdf.save(`startup-viability-report-${scores.final_viability_score}.pdf`);
+      // TrustFlow: track report download
+      trackReportDownload(user?.id || "", scores.final_viability_score);
     } catch (err) {
       console.error("PDF generation failed:", err);
     } finally {
