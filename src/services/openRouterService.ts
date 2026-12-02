@@ -24,9 +24,10 @@ const getOpenRouterKey = (): string => {
 
 // Fallback list of free models since OpenRouter free tier providers can be unstable
 const MODELS = [
-    "stepfun/step-3.5-flash:free",
-    "arcee-ai/trinity-large-preview:free",
-    "nvidia/nemotron-3-nano-30b-a3b:free"
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free"
 ];
 
 /**
