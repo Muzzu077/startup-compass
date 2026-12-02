@@ -20,7 +20,7 @@
 
 - **Frontend**: React (Vite), TypeScript, Tailwind CSS, Framer Motion, Recharts
 - **Backend / Database**: Supabase (PostgreSQL), Row Level Security (RLS)
-- **AI Integration**: OpenRouter API (`arcee-ai/trinity-large-preview:free` model) with complex JSON-enforced output schemas.
+- **AI Integration**: OpenRouter API (`nvidia/nemotron-3-ultra-550b-a55b:free` primary model with automatic free-tier fallbacks) with complex JSON-enforced output schemas.
 - **PDF Engine**: `html2canvas` and `jsPDF` for client-side multi-page rendering.
 
 ## 🚀 Getting Started
@@ -30,7 +30,7 @@ You will need a **Supabase** account and an **OpenRouter** API key.
 
 ### 1. Clone the repository
 ```sh
-git clone https://github.com/Muzzu/startup-compass.git
+git clone https://github.com/Muzzu077/startup-compass.git
 cd startup-compass
 ```
 
@@ -60,4 +60,4 @@ npm run dev
 Open `http://localhost:8080` to launch the platform.
 
 ## 📝 License
-This project is licensed under a Private Proprietary License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
